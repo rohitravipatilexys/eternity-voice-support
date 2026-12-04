@@ -1,4 +1,167 @@
-# Eternity support console — Node + React
+# Eternity Support Console
+
+**The support desk's telephone, run from a browser tab.**
+
+Customers ring one published number — **+91 80 3179 2130**. The call arrives in
+the agent's browser. There is no handset on the desk, no softphone to install
+and no extension to dial: the agent answers in the tab and talks through the
+computer's headset. Outbound calls work the same way — pick a name or type a
+number, press call, and the customer's phone rings showing the company number,
+not the agent's.
+
+Every call on that line is announced, recorded, timed and stored, and an
+administrator can read the whole of it afterwards or export a month of it at a
+time.
+
+---
+
+## Who uses it
+
+Two kinds of sign-in, with deliberately different powers.
+
+| | **Agent** | **Administrator** |
+| --- | --- | --- |
+| Takes and makes calls | Yes | **No** — holds no phone credentials at all |
+| Sees calls | Their own | Every call on the console |
+| Phone book | Read and edit | Read and edit |
+| Export recordings | No | Yes |
+| Manage accounts | No | Yes |
+| Read sign-in records | No | Yes |
+
+The administrator cannot be given a call even by accident — the role is never
+issued the telephone credentials in the first place, so the separation is a
+fact about the system rather than a hidden menu item.
+
+---
+
+## A call, start to finish
+
+1. A customer dials the support number.
+2. The telephone provider asks this application what to do with the call.
+3. The caller hears the recording announcement: *"This call is being recorded."*
+4. The agent's browser rings — the tab title flashes `☎ Incoming` and a desktop
+   notification appears, so a tab sitting in the background is still noticed.
+5. The agent answers. Recording runs for the whole conversation, both sides.
+6. Either party hangs up. Within a moment the call appears in the history with
+   its outcome and duration, and the recording becomes playable beside it a
+   minute or two later, once the provider has finished writing the file.
+
+A call nobody answers is kept too, marked as missed with the reason the network
+gave — so an unanswered call is a record, not a silence.
+
+---
+
+## What the agent sees
+
+**Calls** — the live console. Four counters across the top — **Ringing now**,
+**In progress**, **Handled** and **Missed** — each of which is a link through to
+that slice of the history. Beside them the support line's own state
+(*Listening* when the browser is registered and able to receive calls), and
+recent activity below, switchable between Recent, Recorded and All without
+leaving the page. A button in the corner places a new call.
+
+**Call history** — every call the agent has taken or made, filterable by outcome,
+searchable by number or name, 25 to a page, with the recording playable in the
+row and downloadable beside it.
+
+**Phone book** — names against numbers. A number in the book shows as the name
+everywhere else in the console, so the agent sees who is calling rather than ten
+digits. Every change to it is logged.
+
+## What the administrator sees
+
+**All calls** — the same history, across every agent.
+
+**Downloads** — pick a date range of up to one month and take the lot away:
+a ZIP holding one audio file per recorded call plus `calls.csv`, a row per call
+with time, direction, contact, number, outcome, duration, the matching file
+name, and a **SHA-256 checksum** of each recording so a recipient can prove the
+audio they were given is the audio that was sent. The page shows how many calls
+and roughly how large the archive will be *before* anything is built. The
+finished link lives for one hour, works only for the account that created it,
+and the file is deleted afterwards.
+
+**Users** — add and remove accounts, reset passwords. Five wrong passwords lock
+an account for fifteen minutes.
+
+**Login logs** — every sign-in attempt, successful or not, with the time and the
+address it came from.
+
+---
+
+## Recording, and the legal position
+
+Recording is on, in both directions, for every call, and every caller is told so
+before the conversation starts. The announcement is one sentence and is spoken
+before the two sides are joined.
+
+**Do not switch the announcement off without legal advice.** Recording a person
+without telling them is unlawful in many jurisdictions, and for a SEBI-regulated
+business the disclosure requirement is stricter rather than looser. The wording
+itself is configurable, and it should stay honest: naming a purpose is a claim
+about what the recordings are used for, so it belongs there only if it is true.
+
+Retention, who may listen, and where the audio physically sits are still open
+questions for compliance to answer. The recordings are currently held by the
+telephone provider and fetched on demand; this application stores no audio of
+its own except inside an export, for the hour that export lives.
+
+---
+
+## What it does not do yet
+
+These are limits worth knowing before anyone plans around the system.
+
+- **One agent at a time.** The telephone provider allows a single browser
+  registration per endpoint, so a second signed-in tab silently takes the calls
+  from the first. A desk of several agents needs one endpoint per agent — a
+  known and bounded piece of work, not a redesign.
+- **The tab has to stay open.** Closing it is the same as going off-shift; the
+  line stops ringing anywhere.
+- **A secure address is required.** Browsers grant microphone access only over
+  HTTPS, so the console cannot run on a plain `http://` host.
+- **One call, two people.** There is no transfer to a colleague, no conference
+  and no voicemail — an unanswered call is recorded as missed.
+- **No menu for the caller.** Calls ring straight through; there is no "press 1
+  for support" layer in front of them.
+
+## Before it carries real customers
+
+- **Rotate the telephone provider's auth token.** It has been shared in plain
+  text and should be considered compromised.
+- **Replace the demonstration passwords** on the public server. Three accounts
+  currently share one obvious password.
+- **Sign the provider's webhooks.** Anyone who learns the server's address can
+  presently post fabricated call records into the history. Validating the
+  provider's signature closes it.
+- **Stop sending the telephone password to the browser.** It is handed to the
+  page so the browser can register for calls; a short-lived token should be
+  issued instead.
+- **The server's operating system is past end of life** and has had no security
+  updates since July 2025. It needs rebuilding on a supported release.
+
+## Where it runs
+
+| | |
+| --- | --- |
+| Current address | `https://eternity-voice.deploystage.com` |
+| Telephony | Plivo (numbers, call routing, recording storage) |
+| Application | A Node server that also serves the React interface — one process, one port |
+
+Two complete builds of this console exist side by side: the original **PHP**
+build in `../voice-support` and this **Node + React** one. Both can be signed
+into at once, but only one can receive calls — whichever the provider's call
+routing currently points at, which today is this one. The PHP build is never
+written to by anything here.
+
+---
+---
+
+## Technical reference
+
+Everything below is for whoever maintains the code.
+
+### The Node + React build
 
 A second implementation of the Plivo support console, built on Node (Express)
 and React (Vite). It does everything the PHP build in `../voice-support` does:
@@ -14,7 +177,7 @@ endpoint. That is what "same login" means here.
 
 ---
 
-## Quick start
+### Quick start
 
 ```powershell
 npm run install:all
@@ -42,7 +205,7 @@ To bring the whole thing up with a public tunnel after a reboot or sleep:
 
 ---
 
-## How it relates to the PHP build
+### How it relates to the PHP build
 
 |                      | PHP (`../voice-support`) | Node (this folder)      |
 | -------------------- | ------------------------ | ----------------------- |
@@ -57,7 +220,7 @@ in at the same time in the same browser**. The stores are separate on purpose:
 two processes writing one JSON file is a corruption waiting to happen, and each
 console owning its own history keeps the comparison honest.
 
-### The one thing that cannot run twice
+#### The one thing that cannot run twice
 
 A Plivo Application points at exactly **one** Answer URL. So whichever app the
 Applications currently name is the one that receives calls — pointing them at
@@ -78,7 +241,7 @@ in, so they can be pasted straight across.
 
 ---
 
-## Configuration
+### Configuration
 
 Three sources, highest priority first:
 
@@ -111,7 +274,7 @@ hostname work with no edit. Set it only when the app has a permanent address.
 
 ---
 
-## URL map
+### URL map
 
 Same contract as the PHP build, minus the `.php`:
 
@@ -134,7 +297,7 @@ Same contract as the PHP build, minus the `.php`:
 
 ---
 
-## How it works
+### How it works
 
 Two independent feeds make up the console, exactly as in the PHP build:
 
@@ -155,7 +318,7 @@ mounts effects twice in development; this app registers a SIP endpoint on
 mount, and doing that twice produces two registrations for one agent — Plivo
 then rings whichever it feels like.
 
-### Things carried over from the PHP build
+#### Things carried over from the PHP build
 
 Both of these were real bugs, found the hard way, and the Node port keeps the
 fixes:
@@ -168,7 +331,7 @@ fixes:
 
 ---
 
-## Responsive layout
+### Responsive layout
 
 The stylesheet came across from the PHP build, which handled
 `prefers-reduced-motion` and had a single 640px block for side padding. It had
@@ -189,7 +352,7 @@ Every breakpoint in `client/src/styles.css` was chosen from a measurement:
 | height ≤ 560px | login card aligns to the top | centring clipped it on landscape phones |
 | `pointer: coarse` | 44px minimum tap targets | sign-out measured 29px, switcher segments 26px |
 
-### The console's view switcher
+#### The console's view switcher
 
 **Recent / Recorded / All** sits in the Recent activity panel header and
 filters the table **in place** — it never leaves the page. The segments are
@@ -214,7 +377,7 @@ Two things to leave alone:
 
 The filtered history page is still reachable — the four stat cards link to it.
 
-### Recordings in the table
+#### Recordings in the table
 
 `CallsTable` takes `recordings` (`'link'` or `'player'`) and `timeFormat`
 (`'time'` or `'datetime'`) as separate props. They used to be one `mode` prop,
@@ -239,7 +402,7 @@ that flag when the view or the search changes: those unmount the `<audio>`, and
 an unmounted element fires no pause or ended event, so the flag would otherwise
 stay set and polling would never resume.
 
-### Dummy data for testing
+#### Dummy data for testing
 
 ```powershell
 npm run seed            # 60 demo calls
@@ -268,7 +431,7 @@ it while a real call is in progress — the two could overwrite each other's
 write. And the server reads the store fresh on every request, so new demo rows
 appear on the next poll without a restart.
 
-### The recording column
+#### The recording column
 
 Download is an icon rather than the word, so the column carries one control
 shape beside the player instead of a control and a label. Losing the text means
@@ -285,7 +448,7 @@ table 83px past its card and hid the recording column's control entirely. Those
 now render as **Browser endpoint**. Earlier responsive sweeps never caught it
 because the seeded rows are all numeric — only real endpoint calls trigger it.
 
-### Pagination
+#### Pagination
 
 25 rows a page, on both tables, via `lib/usePagination.js` and
 `components/Pagination.jsx`. The control renders nothing when everything fits
@@ -330,7 +493,7 @@ Two things moving the pager out of the card knocked over, both now fixed:
   `.content.has-fab`, and is 100px rather than 88px — the button occupies the
   bottom 80px, and 88px left only 4px of gap.
 
-### The header, and where the standby card went
+#### The header, and where the standby card went
 
 The header and the standby card used to state the same two facts a few
 centimetres apart: which line this is, and whether it is up. The card was
@@ -376,7 +539,7 @@ first — a Plivo DID is far more likely to be a metro landline. Getting that
 wrong is how the support number first rendered as `+91 80317 92130` instead of
 `+91 80 3179 2130`.
 
-### Incoming-call alerts
+#### Incoming-call alerts
 
 A support desk keeps this tab in the background most of the day, so a ringing
 call raises two things from `lib/useCallAlert.js`:
@@ -406,7 +569,7 @@ prompts.
 | granted | off | Turn on desktop alerts — no prompt |
 | denied | — | Desktop alerts, disabled: "Blocked in your browser settings" |
 
-### The header menu
+#### The header menu
 
 Alerts and Sign out used to sit in the bar as two more controls competing with
 the thing that matters, the line itself. Both are account-level actions, so the
@@ -438,7 +601,7 @@ near the left, and a right-anchored menu ran off the **left** edge — measured
 at `left: -51px` on a 390px screen. Below 760px it anchors `left: 0` with a
 `calc(100vw - gutter*2)` cap instead.
 
-### The console's stat cards
+#### The console's stat cards
 
 Each card is a 2×2 grid: label and number in the left column, "View all →"
 spanning both rows in a right-hand column, centred against the gap between
@@ -457,7 +620,7 @@ only fits while a card is about 230px wide; at 768px the four columns are
 106px — taller than before the change. Below that the card is still clickable
 and still lifts and colours its border on hover.
 
-### The history page's filter chips
+#### The history page's filter chips
 
 Each chip carries a status dot in the same hue as the matching stat card, so
 the filters and the counters read as one system. The colour modifier comes from
@@ -474,7 +637,7 @@ control like the console's switcher. Six segments need roughly 400px, and at
 mid-control, which reads as broken in a way separate chips do not. The two
 controls are different shapes of problem: three items against six.
 
-### Search
+#### Search
 
 Both tables have a search field, filtering in the browser: the pages already
 hold the whole call list from polling, so there is nothing to ask the server
@@ -502,7 +665,7 @@ sharing with the switcher — `flex: 1 1 200px` with a matching `min-width`. Wit
 only `flex: 1` it lost the space fight to the fixed-width pill and measured
 105px at 390px wide and 34px at 320px, which is the icon and nothing else.
 
-### Why the two tables stack at different widths
+#### Why the two tables stack at different widths
 
 The history table carries an inline audio player and needs about 950px —
 shrinking the player to 110px still left it 190px short at 768px, so below
@@ -533,32 +696,28 @@ Verified with no horizontal overflow, nothing clipped and nothing off-screen
 at 2560, 1920, 1440, 1366, 1100, 1024, 1000, 820, 768, 767, 740×360, 600, 414,
 390, 375, 360 and 320.
 
-## Before this goes anywhere public
+### Still open, in code terms
 
-Carried over from the PHP build, and still true here:
+The list a client reads is near the top of this file. The same items,
+with the detail that matters to whoever fixes them:
 
 - **The SIP password reaches the browser.** `/api/session` returns the Plivo
   endpoint credentials, because the Browser SDK has to register with them
-  client-side. Anyone who knows the dashboard password can read them.
-  Acceptable for a demo; for production the sign-in should hand back a
-  short-lived JWT instead.
-- **The webhooks are unauthenticated.** Anyone who guesses the tunnel hostname
-  can POST fake call records. Validating `X-Plivo-Signature-V3` closes that.
-- **One shared password, no individual accounts.** There is no audit trail of
-  which agent took which call.
-- **Recording is on by default,** with a spoken announcement before the
-  conversation starts. Do not switch that announcement off without legal
-  advice — recording someone without telling them is unlawful in many
-  jurisdictions, and as a SEBI-regulated entity the disclosure requirement is
-  stricter, not looser. Retention, access and storage location are still open
-  questions for compliance to answer.
-
-## Deploying
+  client-side. Anyone who knows the dashboard password can read them. The
+  fix is a short-lived JWT handed back at sign-in, not a credential.
+- **The webhooks are unauthenticated.** Anyone who guesses the hostname can
+  POST fake call records. Validating `X-Plivo-Signature-V3` closes it.
+- **One Plivo endpoint, so one agent at a time.** Individual accounts and the
+  audit trails now exist (`data/users.json`, `logins.json`, `contact-log.json`),
+  but a desk of agents still needs an endpoint per agent before the console
+  can ring in more than one browser.
+- **Recording is on by default** (`RECORD_CALLS=true`), with the announcement
+  in `RECORDING_ANNOUNCEMENT` spoken before the legs are joined. Do not switch
+  it off without legal advice — see the recording section above.
+### Deploying
 
 `npm run build` emits `client/dist`, which `server/index.js` serves itself —
 one port, no proxy, no CORS. On a real host you need a Node runtime (the PHP
 build only needs PHP), a process manager such as pm2 or a systemd unit, and a
 reverse proxy terminating TLS in front of it. Set `SESSION_SECRET` and
 `PUBLIC_URL` there, and keep `.env` out of version control.
-#   e t e r n i t y - v o i c e - s u p p o r t  
- 
