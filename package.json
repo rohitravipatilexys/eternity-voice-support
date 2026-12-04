@@ -1,0 +1,28 @@
+{
+  "name": "eternity-voice-console-node",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Node + React port of the Eternity Investments support console. Runs independently of the PHP build in ../voice-support.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "install:all": "npm install && npm --prefix client install",
+    "seed": "node scripts/seed-demo.js",
+    "seed:clear": "node scripts/seed-demo.js --clear",
+    "health": "node -e \"fetch('http://localhost:'+(process.env.PORT||8090)+'/api/health').then(r=>r.json()).then(j=>console.log(JSON.stringify(j,null,2)))\""
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-session": "^1.18.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

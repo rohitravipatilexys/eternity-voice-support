@@ -1,0 +1,36 @@
+# /etc/systemd/system/eternity-voice.service
+#
+# Keeps the Node console running across reboots and crashes. Without this the
+# app only lives as long as the SSH session that started it.
+
+[Unit]
+Description=Eternity voice console (Node)
+Documentation=https://eternity-voice.deploystage.com/api/health
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/var/www/html/eternity-voice.deploystage.com/voice-console-node
+# The app parses its own .env from this folder, so no EnvironmentFile needed.
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=5s
+KillSignal=SIGTERM
+TimeoutStopSec=20s
+
+# Logs land in journalctl -u eternity-voice
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=eternity-voice
+
+# Modest hardening — the app only needs its own folder and outbound HTTPS.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
