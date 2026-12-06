@@ -16,6 +16,7 @@ import { apiRouter } from './routes/api.js';
 import { ensureSeeded } from './users.js';
 import { startSweeping } from './downloads.js';
 import { plivoRouter } from './routes/plivo.js';
+import { verifyPlivoWebhook } from './plivo-signature.js';
 
 const app = express();
 
@@ -68,7 +69,7 @@ const WEBHOOK_FIELDS = [
   "RecordUrl",
 ];
 
-app.use("/plivo", (req, _res, next) => {
+app.use("/plivo", verifyPlivoWebhook, (req, _res, next) => {
   const p = { ...req.query, ...req.body };
   const shown = WEBHOOK_FIELDS.filter((k) => p[k] !== undefined && p[k] !== "")
     .map((k) => `${k}=${p[k]}`)
@@ -144,6 +145,9 @@ const server = app.listen(config.port, () => {
   }
   if (!config.dashboardPassword) {
     console.log('  WARNING                          no dashboard password configured — sign-in will fail');
+  }
+  if (!config.authToken) {
+    console.log('  WARNING                          PLIVO_AUTH_TOKEN not set — call webhooks will be rejected');
   }
   console.log('');
   console.log(`  Plivo Answer URL (inbound)       ${config.publicUrl || '<tunnel>'}/plivo/answer`);

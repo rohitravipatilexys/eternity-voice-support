@@ -59,7 +59,7 @@ export default function App() {
      number whether or not the browser is registered. */
   return (
     <ContactsProvider onUnauthorised={signOut}>
-      <PlivoProvider creds={creds}>
+      <PlivoProvider creds={creds} onUnauthorised={signOut}>
         <Routes>
           <Route path="/" element={<Console creds={creds} onSignOut={signOut} />} />
           <Route path="/calls" element={<CallsPage creds={creds} onSignOut={signOut} />} />

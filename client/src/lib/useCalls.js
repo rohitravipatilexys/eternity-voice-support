@@ -20,11 +20,27 @@ export function useCalls({ enabled = true, intervalMs = 2000, pause = false, onU
   const unauthorisedRef = useRef(onUnauthorised);
   unauthorisedRef.current = onUnauthorised;
 
+  const sinceRef = useRef('');
+
   const refresh = useCallback(async () => {
     if (pauseRef.current) return;
+    const since = sinceRef.current;
     try {
-      const body = await api.listCalls();
-      setCalls(body.calls || []);
+      const body = await api.listCalls(since);
+      const incoming = body.calls || [];
+      setCalls((current) => {
+        if (!since) return incoming;
+        const merged = new Map(current.map((call) => [call.uuid, call]));
+        for (const call of incoming) merged.set(call.uuid, call);
+        return [...merged.values()].sort((a, b) =>
+          String(b.startedAt || '').localeCompare(String(a.startedAt || '')),
+        );
+      });
+      const stamp = incoming.reduce((max, call) => {
+        const value = String(call.updatedAt || call.startedAt || '');
+        return value > max ? value : max;
+      }, since);
+      if (stamp) sinceRef.current = stamp;
       setUpdatedAt(new Date());
     } catch (err) {
       if (err.status === 401 && unauthorisedRef.current) unauthorisedRef.current();

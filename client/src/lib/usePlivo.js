@@ -22,6 +22,16 @@ export function usePlivo(creds, onCallChange) {
   const [dialing, setDialing] = useState(false);
   const [hint, setHint] = useState({ text: '', error: false });
 
+  /* Dropping the credentials logs the SDK out in the effect below. Clear the
+     call flags in this render so a stale incoming/active/dialing does not keep
+     the tab reporting busy after the line has moved on. */
+  if (!creds) {
+    if (incoming) setIncoming(null);
+    if (active) setActive(null);
+    if (dialing) setDialing(false);
+    if (muted) setMuted(false);
+  }
+
   const plivoRef = useRef(null);
   const uuidRef = useRef(null); // CallUUID of whatever is on screen
   const fromRef = useRef(null); // who we are talking to, inbound or out
@@ -57,6 +67,7 @@ export function usePlivo(creds, onCallChange) {
        not hold the line. */
     if (!creds.username || !creds.password) return undefined;
 
+    setRegistration({ cls: '', text: 'Connecting…' });
     if (!window.Plivo) {
       setRegistration({ cls: 'bad', text: 'Plivo SDK did not load' });
       return undefined;

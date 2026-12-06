@@ -18,6 +18,7 @@ import { Router } from 'express';
 import fs from 'node:fs';
 import { config, configSources, baseUrl } from '../config.js';
 import { listCalls, getCall, patchCall, countCalls, now } from '../store.js';
+import { updatePhoneLine, releasePhoneLineForSession, LEASE_MS } from '../phone-line.js';
 import {
   listContacts,
   getContact,
@@ -37,7 +38,6 @@ import {
 } from '../downloads.js';
 import { callsToCsv } from '../call-list.js';
 import { fetchRecording, sendRange, recordingExtension } from '../recordings.js';
-import { listCalls as allCalls } from '../store.js';
 import {
   authenticate,
   listUsers,
@@ -309,6 +309,7 @@ apiRouter.post('/logout', (req, res) => {
   if (req.session.agent) {
     logLogin({ user: req.session.user, role: roleOf(req), event: 'Sign out', req });
   }
+  releasePhoneLineForSession(req.sessionID);
   req.session.destroy(() => {
     res.clearCookie('vsnode.sid');
     res.json({ ok: true });
@@ -317,9 +318,24 @@ apiRouter.post('/logout', (req, res) => {
 
 /* -------------------------------------------------------------- calls */
 
-apiRouter.get('/calls', requireAgent, async (_req, res) => {
-  res.set('Cache-Control', 'no-store');
-  res.json({ calls: await listCalls() });
+apiRouter.post('/phone-line', requireDealer, (req, res) => {
+  const { tabId, action, busy } = req.body || {};
+  if (typeof tabId !== 'string' || !/^[a-f0-9-]{36}$/.test(tabId)
+      || !['claim', 'watch', 'takeover', 'release'].includes(action)) {
+    return res.status(400).json({ error: 'Invalid phone line request.' });
+  }
+  const state = updatePhoneLine(req.sessionID + ':' + tabId, action, busy === true);
+  res.json({ state, leaseMs: LEASE_MS });
+});
+
+apiRouter.get('/calls', requireAgent, async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const since = typeof req.query.since === 'string' ? req.query.since : '';
+    res.json({ calls: await listCalls(Infinity, since) });
+  } catch (error) {
+    next(error);
+  }
 });
 
 apiRouter.post('/call-status', requireDealer, async (req, res) => {
@@ -491,7 +507,7 @@ apiRouter.get('/downloads/calls.csv', requireAdmin, async (req, res) => {
   const range = parseRange(req.query.from, req.query.to);
   if (range.error) return res.status(400).json({ error: range.error });
 
-  const calls = (await allCalls()).filter((call) => {
+  const calls = (await listCalls()).filter((call) => {
     const at = new Date(String(call.startedAt || ''));
     return !Number.isNaN(at.getTime()) && at >= range.from && at <= range.to;
   });

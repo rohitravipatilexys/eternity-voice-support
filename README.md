@@ -113,9 +113,9 @@ its own except inside an export, for the hour that export lives.
 These are limits worth knowing before anyone plans around the system.
 
 - **One agent at a time.** The telephone provider allows a single browser
-  registration per endpoint, so a second signed-in tab silently takes the calls
-  from the first. A desk of several agents needs one endpoint per agent — a
-  known and bounded piece of work, not a redesign.
+  registration per endpoint. Another signed-in tab can choose **Take over**.
+  The active tab releases the line after its call ends, and the new tab
+  registers with Plivo.
 - **The tab has to stay open.** Closing it is the same as going off-shift; the
   line stops ringing anywhere.
 - **A secure address is required.** Browsers grant microphone access only over
@@ -131,9 +131,9 @@ These are limits worth knowing before anyone plans around the system.
   text and should be considered compromised.
 - **Replace the demonstration passwords** on the public server. Three accounts
   currently share one obvious password.
-- **Sign the provider's webhooks.** Anyone who learns the server's address can
-  presently post fabricated call records into the history. Validating the
-  provider's signature closes it.
+- **Verify signed callbacks in staging.** Set `PLIVO_AUTH_TOKEN` and make sure
+  `PUBLIC_URL`, when set, matches the public webhook origin. Exercise incoming,
+  outgoing, missed and recorded calls through the proxy.
 - **Stop sending the telephone password to the browser.** It is handed to the
   page so the browser can register for calls; a short-lived token should be
   issued instead.
@@ -705,8 +705,9 @@ with the detail that matters to whoever fixes them:
   endpoint credentials, because the Browser SDK has to register with them
   client-side. Anyone who knows the dashboard password can read them. The
   fix is a short-lived JWT handed back at sign-in, not a credential.
-- **The webhooks are unauthenticated.** Anyone who guesses the hostname can
-  POST fake call records. Validating `X-Plivo-Signature-V3` closes it.
+- **Call history uses a single JSON file.** Calls are kept until the data is
+  removed administratively. Back up the data directory and agree on a
+  retention period before introducing automatic expiry.
 - **One Plivo endpoint, so one agent at a time.** Individual accounts and the
   audit trails now exist (`data/users.json`, `logins.json`, `contact-log.json`),
   but a desk of agents still needs an endpoint per agent before the console

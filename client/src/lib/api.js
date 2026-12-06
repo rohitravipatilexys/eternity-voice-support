@@ -38,7 +38,28 @@ export const api = {
   signIn: (username, password) => request('/api/session', json({ username, password })),
   signOut: () => request('/api/logout', { method: 'POST' }),
 
-  listCalls: () => request('/api/calls'),
+  listCalls: (since = '') =>
+    request(since ? `/api/calls?since=${encodeURIComponent(since)}` : '/api/calls'),
+  phoneLine: (tabId, action, busy = false) =>
+    request('/api/phone-line', { ...json({ tabId, action, busy }), signal: AbortSignal.timeout(4000) }),
+  /**
+   * keepalive so a refresh or tab close still delivers the release after the
+   * document starts going away. A second release for the same tab is a no-op.
+   */
+  releasePhoneLine: (tabId) => {
+    try {
+      fetch('/api/phone-line', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tabId, action: 'release', busy: false }),
+      }).catch(() => {});
+    } catch {
+      /* the page is already going away */
+    }
+  },
   setCallStatus: (uuid, status) => request('/api/call-status', json({ uuid, status })),
 
   listContacts: () => request('/api/contacts'),

@@ -15,8 +15,6 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { config } from './config.js';
 
-const MAX_RECORDS = 200;
-
 /** Tail of the promise chain — every mutation queues behind the last one. */
 let queue = Promise.resolve();
 
@@ -29,10 +27,13 @@ async function readAll() {
   try {
     const raw = await fsp.readFile(config.dataFile, 'utf8');
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch {
-    // missing or corrupt: start clean rather than taking the app down
-    return {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Call store must contain an object keyed by call ID');
+    }
+    return parsed;
+  } catch (error) {
+    if (error.code === 'ENOENT') return {};
+    throw error;
   }
 }
 
@@ -47,18 +48,7 @@ async function writeAll(calls) {
 function mutate(mutator) {
   const next = queue.then(async () => {
     const calls = await readAll();
-    let updated = (await mutator(calls)) || calls;
-
-    const keys = Object.keys(updated);
-    if (keys.length > MAX_RECORDS) {
-      // keep the newest, matching the PHP cap
-      const sorted = keys.sort((a, b) =>
-        String(updated[a]?.startedAt || '').localeCompare(String(updated[b]?.startedAt || '')),
-      );
-      const trimmed = {};
-      for (const k of sorted.slice(-MAX_RECORDS)) trimmed[k] = updated[k];
-      updated = trimmed;
-    }
+    const updated = (await mutator(calls)) || calls;
 
     await writeAll(updated);
     return updated;
@@ -103,7 +93,7 @@ export async function patchCall(uuid, patch) {
   let applied = false;
   await mutate((calls) => {
     if (!calls[uuid]) return calls;
-    calls[uuid] = { ...calls[uuid], ...patch };
+    calls[uuid] = { ...calls[uuid], ...patch, updatedAt: now() };
     applied = true;
     return calls;
   });
@@ -125,24 +115,26 @@ export async function upsertCall(uuid, patch) {
       hangupCause: null,
       durationSec: null,
     };
-    calls[uuid] = { ...existing, ...patch };
+    calls[uuid] = { ...existing, ...patch, updatedAt: now() };
     return calls;
   });
 }
 
 /**
- * Newest first — this is what the console polls.
+ * Newest first.
  *
- * The default matches MAX_RECORDS rather than being a smaller round number.
- * Filtering, search and pagination all happen in the browser, so anything this
- * leaves out is invisible there: with the old cap of 100, a store holding 150
- * calls showed "All calls 100" and paged through four pages instead of six.
- * If this list ever needs to be larger than a couple of hundred, the paging
- * belongs on the server instead.
+ * Exports call this with no cutoff and receive the whole file. The console
+ * poll passes `since` (an updatedAt or startedAt it already has) so a 2s
+ * refresh does not re-download history that has not changed.
  */
-export async function listCalls(limit = MAX_RECORDS) {
+export async function listCalls(limit = Infinity, since = '') {
   const calls = await readAll();
+  const cutoff = String(since || '');
   return Object.values(calls)
+    .filter((call) => {
+      if (!cutoff) return true;
+      return String(call.updatedAt || call.startedAt || '') >= cutoff;
+    })
     .sort((a, b) => String(b.startedAt || '').localeCompare(String(a.startedAt || '')))
     .slice(0, limit);
 }

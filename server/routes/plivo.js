@@ -9,9 +9,7 @@
  *   /plivo/dial-events   / not configured in the Plivo console
  *   /plivo/recording     (recording callback, likewise)
  *
- * None of these are authenticated: Plivo calls them, not a signed-in agent.
- * Signature validation is the right hardening step here and is noted in the
- * README; it is not in place yet, exactly as in the PHP build.
+ * The server verifies Plivo's V3 signature before dispatching these routes.
  */
 import { Router } from 'express';
 import { config, baseUrl } from '../config.js';
@@ -168,7 +166,7 @@ async function hangup(req, res) {
   let status;
   if (existing === null) status = 'missed';
   else if (existing.answeredAt) status = 'completed';
-  else status = existing.status || 'missed';
+  else status = !existing.status || existing.status === 'ringing' ? 'missed' : existing.status;
 
   const patch = {
     status,
@@ -239,11 +237,11 @@ async function recording(req, res) {
   res.sendStatus(200);
 }
 
-/* Accept GET and POST on every hook: Plivo applications can be set to either,
-   and a browser GET is the quickest way to eyeball the XML by hand. */
+/* Accept signed GET and POST on every hook, as supported by Plivo. */
 const both = (path, handler) => {
-  plivoRouter.get(path, handler);
-  plivoRouter.post(path, handler);
+  const handle = (req, res, next) => handler(req, res).catch(next);
+  plivoRouter.get(path, handle);
+  plivoRouter.post(path, handle);
 };
 
 both('/answer', answer);
