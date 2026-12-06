@@ -7,6 +7,6 @@
     "strict": false,
     "allowImportingTsExtensions": true
   },
-  "include": ["server/**/*.ts", "shared/**/*.ts", "scripts/**/*.ts", "client/**/*.ts", "client/src/**/*.tsx"],
+  "include": ["server/**/*.ts", "shared/**/*.ts", "scripts/**/*.ts", "client/**/*.ts", "client/src/**/*.tsx", "test/**/*.ts"],
   "exclude": ["node_modules", "client/node_modules", "client/dist"]
 }

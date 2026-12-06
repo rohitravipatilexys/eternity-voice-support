@@ -1,3 +1,4 @@
+import { listeningPort } from './listening-port.ts';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import session from 'express-session';
 
 test('session save failure, admin reset, and a self-service change', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'eternity-session-'));
-  let flushLogs = async () => {};
+  let flushLogs: () => Promise<unknown> = async () => {};
   t.after(async () => {
     await flushLogs();
     await rm(dir, { recursive: true, force: true });
@@ -61,7 +62,7 @@ test('session save failure, admin reset, and a self-service change', async (t) =
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  const origin = `http://127.0.0.1:${listeningPort(server)}`;
 
   function cookieFrom(res) {
     const lines = typeof res.headers.getSetCookie === 'function'

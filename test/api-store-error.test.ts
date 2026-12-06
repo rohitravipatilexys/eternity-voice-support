@@ -1,3 +1,4 @@
+import { listeningPort } from './listening-port.ts';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -49,7 +50,7 @@ test('a corrupt phone book returns 500, stays intact, and the server keeps answe
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const origin = 'http://127.0.0.1:' + server.address().port;
+  const origin = 'http://127.0.0.1:' + listeningPort(server);
 
   const signIn = await fetch(origin + '/api/session', {
     method: 'POST',

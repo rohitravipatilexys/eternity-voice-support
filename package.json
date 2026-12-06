@@ -17,7 +17,7 @@
     "seed": "node --import tsx scripts/seed-demo.ts",
     "seed:clear": "node --import tsx scripts/seed-demo.ts --clear",
     "health": "node -e \"fetch('http://localhost:'+(process.env.PORT||8090)+'/api/health').then(r=>r.json()).then(j=>console.log(JSON.stringify(j,null,2)))\"",
-    "test": "node --import tsx --test",
+    "test": "node --import tsx scripts/run-tests.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

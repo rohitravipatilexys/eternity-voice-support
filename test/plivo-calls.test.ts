@@ -1,3 +1,4 @@
+import { listeningPort } from './listening-port.ts';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createHmac } from 'node:crypto';
@@ -26,7 +27,7 @@ test('signed callbacks record an unanswered call and link a completed recording'
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const origin = 'http://127.0.0.1:' + server.address().port;
+  const origin = 'http://127.0.0.1:' + listeningPort(server);
   let nonce = 0;
 
   async function callback(path, fields, signed = true) {

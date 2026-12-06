@@ -1,3 +1,4 @@
+import { listeningPort } from './listening-port.ts';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { once } from 'node:events';
@@ -25,12 +26,12 @@ function mockRes() {
     emit(event) {
       for (const fn of listeners[event] || []) fn();
     },
-    write(chunk, encoding) {
+    write(chunk, encoding?: BufferEncoding) {
       const text = typeof encoding === 'string' ? encoding : 'utf8';
       this.chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), text));
       return true;
     },
-    end(chunk, encoding, cb) {
+    end(chunk, encoding?: BufferEncoding | (() => void), cb?: () => void) {
       if (typeof chunk === 'function') {
         cb = chunk;
         chunk = null;
@@ -58,7 +59,7 @@ function mockRes() {
   };
 }
 
-async function check(method, path, body, signedMessage, nonce, token = 'test-token', respond) {
+async function check(method, path, body, signedMessage, nonce, token = 'test-token', respond?: (res: ReturnType<typeof mockRes>) => unknown) {
   const signature = signedMessage && createHmac('sha256', token)
     .update(signedMessage).digest('base64');
   const headers = {
@@ -193,7 +194,7 @@ test('an answer callback replays its XML and content type', async (t) => {
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  const origin = `http://127.0.0.1:${listeningPort(server)}`;
   const nonce = 'xml-replay';
   const fields = { CallUUID: 'xml-call' };
   const fieldString = Object.keys(fields).sort().map((key) => key + fields[key]).join('');
@@ -274,7 +275,7 @@ test('a real disconnect still replays the handler result to a retry', async (t) 
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const port = server.address().port;
+  const port = listeningPort(server);
   const nonce = 'real-disconnect';
   const signature = createHmac('sha256', 'test-token')
     .update(`https://voice.example.test/plivo/answer.${nonce}`)
@@ -287,7 +288,7 @@ test('a real disconnect still replays the handler result to a retry', async (t) 
   const first = http.request({ hostname: '127.0.0.1', port, path: '/plivo/answer', headers });
   first.on('error', () => {});
   first.end();
-  await new Promise((resolve, reject) => {
+  await new Promise<void>((resolve, reject) => {
     const timer = setInterval(() => {
       if (hits === 1) {
         clearInterval(timer);

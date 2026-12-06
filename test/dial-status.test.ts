@@ -1,3 +1,4 @@
+import { listeningPort } from './listening-port.ts';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { once } from 'node:events';
@@ -25,7 +26,7 @@ test('an unexpected DialStatus is stored as a supported terminal outcome', async
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  const origin = `http://127.0.0.1:${listeningPort(server)}`;
 
   const fields = { CallUUID: 'dial-timeout', DialStatus: 'timeout' };
   const nonce = 'dial-timeout-nonce';

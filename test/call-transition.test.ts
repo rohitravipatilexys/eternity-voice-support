@@ -18,7 +18,7 @@ function answer(uuid, at) {
   return applyCallEvent(uuid, { type: 'answer', at });
 }
 
-function hangup(uuid, at, extra = {}) {
+function hangup(uuid: string, at: string, extra: { cause?: string; durationSec?: number } = {}) {
   return applyCallEvent(uuid, {
     type: 'hangup',
     at,
