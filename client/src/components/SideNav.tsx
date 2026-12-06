@@ -92,7 +92,7 @@ export default function SideNav({ role = 'dealer' }) {
 
   return (
     <aside className="sidenav">
-      <NavLink className="nav-brand" to="/">
+      <NavLink className="nav-brand" to="/" aria-label={role === 'admin' ? 'Eternity Administration' : 'Eternity Support Console'}>
         <span className="nav-logo" aria-hidden="true">
           e
         </span>
@@ -110,10 +110,6 @@ export default function SideNav({ role = 'dealer' }) {
                 to={to}
                 end={end}
                 className={({ isActive }) => `nav-item${isActive ? ' nav-item-on' : ''}`}
-                /* The label is hidden below 600px, where the strip only has
-                   room for the icons. A hidden span is out of the
-                   accessibility tree too, so the name has to come from here
-                   or the nav becomes three unlabelled buttons. */
                 aria-label={label}
                 title={label}
               >

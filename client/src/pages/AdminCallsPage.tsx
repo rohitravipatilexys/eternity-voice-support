@@ -7,19 +7,9 @@ import RecordingBar from '../components/RecordingBar.tsx';
 import { useCalls } from '../lib/useCalls.ts';
 import { usePagination } from '../lib/usePagination.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
-import { ADMIN_CALL_COLUMNS } from '../../../shared/call-csv.ts';
 import { downloadCsv } from '../lib/csv.ts';
-import {
-  callDuration,
-  fmtDuration,
-  fmtIst,
-  fmtNumber,
-  isOutbound,
-  matchesQuery,
-  otherParty,
-  outcomeOf,
-  recordingStateOf,
-} from '../lib/format.ts';
+import { matchesQuery } from '../lib/format.ts';
+import { adminCallCsvRows } from './admin-call-csv.ts';
 
 const PER_PAGE = 20;
 
@@ -61,23 +51,8 @@ export default function AdminCallsPage({ creds, onSignOut }) {
    * quietly give you twenty rows when you asked for the lot.
    */
   function download() {
-    const body = rows.map((call) => {
-      const party = otherParty(call);
-      const contact = lookup(party);
-      return [
-        call.uuid,
-        fmtIst(call.startedAt),
-        isOutbound(call) ? 'Outgoing' : 'Incoming',
-        contact ? contact.name : '',
-        fmtNumber(party, creds.countryCode),
-        outcomeOf(call).label,
-        fmtDuration(callDuration(call)),
-        recordingStateOf(call).label,
-      ];
-    });
-
     const stamp = new Date().toISOString().slice(0, 10);
-    downloadCsv(`eternity-calls-${stamp}.csv`, [ADMIN_CALL_COLUMNS, ...body]);
+    downloadCsv(`eternity-calls-${stamp}.csv`, adminCallCsvRows(rows, lookup, creds.countryCode));
   }
 
   return (

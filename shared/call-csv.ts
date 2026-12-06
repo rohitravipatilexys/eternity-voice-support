@@ -39,7 +39,10 @@ export const ADMIN_CALL_COLUMNS = [
   'Recording',
 ];
 
-/** The ZIP manifest adds the recording filename and its checksum. */
+/**
+ * The ZIP manifest and downloads range CSV both use these ten columns.
+ * The range CSV includes the recording filename when available and leaves SHA-256 blank.
+ */
 export const CALL_COLUMNS = [
   ...ADMIN_CALL_COLUMNS,
   'Recording file',
@@ -47,7 +50,7 @@ export const CALL_COLUMNS = [
 ];
 
 /**
- * One ZIP manifest row, using display values supplied by the server.
+ * One row for the ZIP manifest or downloads range CSV.
  */
 export function callRow(values) {
   return [
