@@ -9,7 +9,7 @@ import { createApiRouter } from './api-router.ts';
 import { accountsRouter } from './accounts.ts';
 import { contactsRouter } from './contacts.ts';
 import { downloadsRouter } from './downloads.ts';
-import { requireAgent, requireAdmin, requireDealer } from './session-guards.ts';
+import { requireSignedIn, requireAdmin, requireAgent } from './session-guards.ts';
 
 export const apiRouter = createApiRouter();
 apiRouter.use(accountsRouter);
@@ -18,7 +18,7 @@ apiRouter.use(contactsRouter);
 
 /* -------------------------------------------------------------- calls */
 
-apiRouter.post('/phone-line', requireDealer, (req, res) => {
+apiRouter.post('/phone-line', requireAgent, (req, res) => {
   const { tabId, action, busy } = req.body || {};
   if (typeof tabId !== 'string' || !/^[a-f0-9-]{36}$/.test(tabId)
       || !['claim', 'watch', 'takeover', 'release'].includes(action)) {
@@ -28,13 +28,13 @@ apiRouter.post('/phone-line', requireDealer, (req, res) => {
   res.json({ state, leaseMs: LEASE_MS });
 });
 
-apiRouter.get('/calls', requireAgent, async (req, res) => {
+apiRouter.get('/calls', requireSignedIn, async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const since = typeof req.query.since === 'string' ? req.query.since : '';
   res.json({ calls: await listCalls(Infinity, since) });
 });
 
-apiRouter.post('/call-status', requireDealer, async (req, res) => {
+apiRouter.post('/call-status', requireAgent, async (req, res) => {
   const uuid = String((req.body && req.body.uuid) || '');
   const status = String((req.body && req.body.status) || '');
 
@@ -79,7 +79,7 @@ apiRouter.get('/login-logs', requireAdmin, async (_req, res) => {
  * recordings.ts when the Downloads page needed the same bytes — two copies of
  * the Plivo host check would have been one too many.
  */
-apiRouter.get('/recording', requireAgent, async (req, res) => {
+apiRouter.get('/recording', requireSignedIn, async (req, res) => {
   const uuid = String(req.query.uuid || '');
   if (uuid === '') return res.status(400).json({ error: 'missing uuid' });
 

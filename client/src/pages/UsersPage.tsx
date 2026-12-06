@@ -7,7 +7,7 @@ import { fmtIstShort } from '../lib/time-format.ts';
 
 const STACK_BELOW = '(max-width: 767.98px)';
 
-const ROLE_LABEL = { dealer: 'Takes calls', admin: 'Administrator' };
+const ROLE_LABEL = { agent: 'Takes calls', admin: 'Administrator' };
 
 /**
  * Set a password for somebody else.

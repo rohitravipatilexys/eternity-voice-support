@@ -81,7 +81,7 @@ export const api = {
   /** Any signed-in account can change its own. */
   changePassword: (current, next) => request('/api/password', json({ current, next })),
 
-  /* Admin only; a dealer session gets 403 from all of these. */
+  /* Admin only; an agent session gets 403 from all of these. */
   users: () => request<{ users: UserSummary[]; minLength: number }>('/api/users'),
   setUserPassword: (id, next) =>
     request<{ user: UserSummary }>(`/api/users/${encodeURIComponent(id)}/password`, json({ next })),

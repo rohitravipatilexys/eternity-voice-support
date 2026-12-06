@@ -63,7 +63,7 @@ export function usePlivo(creds: SessionCredentials | null, onCallChange: () => v
     /* An admin is given no SIP username or password, so there is nothing to
        register with — and that is the point rather than an oversight. The
        endpoint accepts one registration at a time, so an admin tab that
-       registered would be taking the dealer's calls. Leaving registration
+       registered would be taking the agent's calls. Leaving registration
        null also means the header shows no line status for a role that does
        not hold the line. */
     if (!creds.username || !creds.password) return undefined;

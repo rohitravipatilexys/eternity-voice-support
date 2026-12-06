@@ -3,13 +3,7 @@ import Radar from './Radar.tsx';
 import { useMediaQuery } from '../lib/useMediaQuery.ts';
 import { fmtNumberSpaced } from '../lib/phone-format.ts';
 
-/**
- * The support line's state, shown beside the number in the bar.
- *
- * The standby card used to carry this. It said the same two things the header
- * already said — the line and whether it was up — a few centimetres apart, so
- * the card was folded in here and the duplication went with it.
- */
+/** The support line's state, shown beside the number in the bar. */
 const LINE_STATES = {
   ok: { tone: 'ok', label: 'Listening', hint: 'Calls to this number ring in this browser. Keep the tab open.' },
   bad: { tone: 'bad', label: 'Not registered', hint: 'This browser is not registered with Plivo — calls will not ring here.' },
@@ -91,20 +85,14 @@ function SignOutIcon() {
 }
 
 /**
- * Ant Design's Layout.Header: the page title on the left, account and status
- * on the right, over the content column.
- *
- * This is the old TopBar with its brand block and back arrow removed — the
- * sider carries both now — and the page title put in their place. The line
- * group is unchanged: it is still the menu trigger, opening on hover where
- * hovering exists, because that is how it was asked for. The Phone book item
- * left the menu when the sider gained it; keeping both would have been two
- * routes to one screen, one of them hidden.
+ * Page title on the left, account and line status on the right.
+ * The line group opens the account menu: hover where the device can hover,
+ * click everywhere else.
  */
 export default function AppBar({
   title,
   subtitle,
-  role = 'dealer',
+  role = 'agent',
   supportNumber,
   registration,
   alerts,

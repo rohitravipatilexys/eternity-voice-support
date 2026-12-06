@@ -2,7 +2,7 @@
 import { formatDuration, formatIst } from '../shared/call-format.ts';
 import { isOutbound, otherParty, outcomeOf, recordingStateOf } from '../shared/call-state.ts';
 import { config } from './config.ts';
-import { matchKey, toE164 } from '../shared/phone-number.ts';
+import { formatPartyNumber, matchKey } from '../shared/phone-number.ts';
 import { listContacts } from './contacts.ts';
 import { CALL_COLUMNS, callRow, toCsv } from '../shared/call-csv.ts';
 import { recordingExtension } from './recordings.ts';
@@ -12,21 +12,9 @@ export function fmtIst(iso) {
   return formatIst(iso) ?? '';
 }
 
-/** The user part of a SIP URI is the caller's number; the rest is a label. */
+/** CSV cell. Blank when the value is missing; the screen says "Unknown". */
 export function fmtNumber(value) {
-  if (!value) return '';
-  const s = String(value).trim();
-  if (/^(test|echo)$/i.test(s)) return s.toLowerCase();
-
-  const stripped = s.replace(/^sips?:/i, '');
-  if (stripped.includes('@')) {
-    const user = stripped.split('@')[0].trim();
-    if (user === '') return '';
-    return /^\+?[0-9]+$/.test(user) ? toE164(user, config.countryCode) : 'Browser endpoint';
-  }
-
-  if (/^\+?[0-9][0-9\s()-]*$/.test(s)) return toE164(s, config.countryCode);
-  return s;
+  return formatPartyNumber(value, config.countryCode, '');
 }
 
 /**

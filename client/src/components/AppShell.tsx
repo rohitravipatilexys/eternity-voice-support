@@ -40,7 +40,7 @@ export default function AppShell({
   contentClass?: string;
   children: ReactNode;
 }) {
-  const role = (creds && creds.role) || 'dealer';
+  const role = (creds && creds.role) || 'agent';
 
   /* Here rather than in each page: changing your password is an account
      action, it belongs to the header, and the header is the shell's. */

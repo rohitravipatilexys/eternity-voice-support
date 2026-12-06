@@ -26,14 +26,14 @@ export default function App() {
    * the session.
    *
    * The routes are separate rather than one set with guards inside each page:
-   * an admin typing /calls lands on their own screen instead of a dealer page
+   * an admin typing /calls lands on their own screen instead of an agent page
    * that has quietly disabled half of itself. It is also the reason the admin
    * tree has no <PlivoProvider> — the role is given no SIP credentials, so
    * there is nothing for it to register, and leaving the provider out means
    * that is structurally true rather than a check somebody could forget.
    *
    * None of this is the security boundary. That is on the server, where every
-   * route a dealer owns refuses an admin session and vice versa; this is just
+   * route an agent owns refuses an admin session and vice versa; this is just
    * the navigation agreeing with it.
    */
   if (creds.role === 'admin') {

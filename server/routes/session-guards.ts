@@ -1,12 +1,13 @@
+import { canonicalRole } from '../../shared/contracts.ts';
 import { getUser } from '../users.ts';
 
-export function isAgent(req) {
+/** The session cookie says someone signed in. The role is separate. */
+export function isSignedIn(req) {
   return Boolean(req.session && req.session.agent);
 }
 
-/** 'dealer' or 'admin'. Sessions from before roles existed are dealers. */
 export function roleOf(req) {
-  return (req.session && req.session.role) || 'dealer';
+  return canonicalRole(req.session && req.session.role);
 }
 
 /**
@@ -18,7 +19,7 @@ export function roleOf(req) {
  * before it returns, so the call in progress is not dropped.
  */
 export async function liveSession(req) {
-  if (!isAgent(req)) return null;
+  if (!isSignedIn(req)) return null;
   const user = await getUser(req.session.userId || '');
   if (!user) return null;
   const stamped = req.session.passwordChangedAt || '';
@@ -27,7 +28,8 @@ export async function liveSession(req) {
   return user;
 }
 
-export async function requireAgent(req, res, next) {
+/** Any live session, agent or administrator. */
+export async function requireSignedIn(req, res, next) {
   if (!(await liveSession(req))) return res.status(401).json({ error: 'Not signed in.' });
   next();
 }
@@ -46,13 +48,13 @@ export async function requireAdmin(req, res, next) {
 }
 
 /**
- * The dealer's own routes: dialling, call status, and writing the phone book.
+ * Routes only an agent may use: dialling, call status, and writing the phone book.
  *
  * An admin is refused here for the same reason they get no SIP credentials —
  * the role reads, it does not act. Enforcing it in one place means a screen
  * that forgets to hide a button still cannot do the thing behind it.
  */
-export async function requireDealer(req, res, next) {
+export async function requireAgent(req, res, next) {
   if (!(await liveSession(req))) return res.status(401).json({ error: 'Not signed in.' });
   if (roleOf(req) === 'admin') {
     return res.status(403).json({ error: 'Administrators cannot change this.' });

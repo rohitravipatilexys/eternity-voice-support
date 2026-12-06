@@ -1,10 +1,9 @@
 /**
  * Eternity support console — Node server.
  *
- * Serves the JSON API, the Plivo webhooks and (in production) the built React
- * client. Completely independent of ../voice-support, which keeps running as
- * the PHP build; this one only ever READS that folder's config.php, and only
- * when it has no config of its own.
+ * JSON API, Plivo webhooks, and in production the built React client.
+ * With no config of its own, this process reads ../voice-support/config.php
+ * and nothing else from that tree.
  */
 import express from 'express';
 import session from 'express-session';
@@ -46,15 +45,10 @@ app.use(
 
 app.use('/api', apiRouter);
 /**
- * One line per Plivo webhook, on stdout.
+ * One stdout line per Plivo webhook.
  *
- * Without this the server was silent about the only traffic that matters for
- * diagnosing a call: an inbound that rang but was never answered looked
- * identical to one that never arrived. The call record alone cannot tell them
- * apart, because both leave answeredAt null.
- *
- * Only the fields that carry diagnostic weight are printed — the full Plivo
- * payload is thirty-odd keys and would bury the signal.
+ * A missed call and a call that never arrived both leave answeredAt null, so
+ * the log is what tells them apart. The full payload is too wide to scan.
  */
 const WEBHOOK_FIELDS = [
   "CallUUID",

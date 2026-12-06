@@ -1,7 +1,7 @@
 import { listContacts, getContact, createContact, updateContact, deleteContact } from '../contacts.ts';
 import { logContactChange, listContactChanges, describeEdit } from '../logs.ts';
 import { createApiRouter } from './api-router.ts';
-import { requireAgent, requireAdmin, requireDealer } from './session-guards.ts';
+import { requireSignedIn, requireAdmin, requireAgent } from './session-guards.ts';
 
 export const contactsRouter = createApiRouter();
 
@@ -24,19 +24,19 @@ function saveFailed(res, result) {
   });
 }
 
-contactsRouter.get('/contacts', requireAgent, async (_req, res) => {
+contactsRouter.get('/contacts', requireSignedIn, async (_req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ contacts: await listContacts() });
 });
 
-contactsRouter.post('/contacts', requireDealer, async (req, res) => {
+contactsRouter.post('/contacts', requireAgent, async (req, res) => {
   const result = await createContact(req.body || {});
   if (result.errors.length) return saveFailed(res, result);
   logContactChange({ user: req.session.user, action: 'added', contact: result.contact, detail: 'added' });
   res.status(201).json({ contact: result.contact });
 });
 
-contactsRouter.put('/contacts/:id', requireDealer, async (req, res) => {
+contactsRouter.put('/contacts/:id', requireAgent, async (req, res) => {
   const id = String(req.params.id || '');
   /* Read it first: the change history says WHAT changed, and that cannot be
      worked out from the version that replaced it. */
@@ -52,7 +52,7 @@ contactsRouter.put('/contacts/:id', requireDealer, async (req, res) => {
   res.json({ contact: result.contact });
 });
 
-contactsRouter.delete('/contacts/:id', requireDealer, async (req, res) => {
+contactsRouter.delete('/contacts/:id', requireAgent, async (req, res) => {
   const id = String(req.params.id || '');
   const before = await getContact(id);
   const removed = await deleteContact(id);

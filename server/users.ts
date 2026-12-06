@@ -1,21 +1,15 @@
 /**
- * The accounts, with passwords people can actually change.
+ * Accounts: one record per sign-in, each with a salted scrypt hash.
  *
- * Until now the two logins lived in config.ts as plain text, which meant a
- * password could only be changed by editing a file on the server and
- * restarting it. This replaces that with a store: one record per account,
- * each holding a salted scrypt hash and nothing that can be read back into a
- * password.
- *
- * config.ts is still where the accounts START. On an empty store this seeds
- * itself from DASHBOARD_* and ADMIN_*, so an existing install keeps working
- * with the credentials it already had. After that the store is the authority
- * and editing .env changes nothing — which is the point, and is why
- * deleting data/users.json is the documented way back to the config values.
+ * config.ts is where accounts start. On boot, any DASHBOARD_* or ADMIN_*
+ * username that is not already on file is created from that password. After
+ * that the store is the authority — editing .env does not change an existing
+ * password. Deleting data/users.json is how an install goes back to the
+ * config values.
  */
 import crypto from 'node:crypto';
 import { config } from './config.ts';
-import type { Role, UserSummary } from '../shared/contracts.ts';
+import { canonicalRole, type Role, type UserSummary } from '../shared/contracts.ts';
 import { jsonFile } from './json-file.ts';
 
 interface StoredUser {
@@ -167,7 +161,7 @@ export function checkStrength(password, username = '') {
 export async function ensureSeeded() {
   const candidates: { role: Role; username: string; password: string }[] = [
     {
-      role: 'dealer',
+      role: 'agent',
       username: String(config.dashboardUser || '').trim(),
       password: String(config.dashboardPassword || ''),
     },
@@ -178,7 +172,6 @@ export async function ensureSeeded() {
     },
   ];
   const seeds = candidates.filter((s) => s.username !== '' && s.password !== '');
-
   if (seeds.length === 0) return { seeded: [] };
 
   // Hash outside the mutation: scrypt is slow and the write queue should not
@@ -223,7 +216,7 @@ export function publicUser(user: StoredUser | null): UserSummary | null {
   return {
     id: user.id,
     username: user.username,
-    role: user.role,
+    role: canonicalRole(user.role),
     createdAt: user.createdAt || null,
     lastLoginAt: user.lastLoginAt || null,
     passwordChangedAt: user.passwordChangedAt || null,

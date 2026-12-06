@@ -1,4 +1,9 @@
-export type Role = 'dealer' | 'admin';
+export type Role = 'agent' | 'admin';
+
+/** An administrator stays an administrator. Any other value, including a missing role, is an agent. */
+export function canonicalRole(value: unknown): Role {
+  return value === 'admin' ? 'admin' : 'agent';
+}
 
 export interface SessionCredentials {
   signedInAs: string;

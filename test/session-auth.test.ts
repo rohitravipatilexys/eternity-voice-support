@@ -111,8 +111,8 @@ test('session save failure, admin reset, and a self-service change', async (t) =
 
   const users = await fetch(`${origin}/api/users`, { headers: { cookie: admin.cookie } });
   assert.equal(users.status, 200);
-  const dealer = (await users.json()).users.find((user) => user.username === 'agent');
-  const reset = await fetch(`${origin}/api/users/${dealer.id}/password`, {
+  const agentUser = (await users.json()).users.find((user) => user.username === 'agent');
+  const reset = await fetch(`${origin}/api/users/${agentUser.id}/password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', cookie: admin.cookie },
     body: JSON.stringify({ next: 'reset-password-9' }),

@@ -56,10 +56,10 @@ function DownloadIcon() {
   );
 }
 
-/* Two apps, one sider. The dealer's three screens are about taking calls;
+/* Two apps, one sider. The agent's three screens are about taking calls;
    the admin's are about reading what happened, so they share only the phone
    book — and even that is a different page. */
-const DEALER_ITEMS = [
+const AGENT_ITEMS = [
   { to: '/', end: true, label: 'Calls', Icon: CallsIcon },
   { to: '/calls', end: false, label: 'Call history', Icon: HistoryIcon },
   { to: '/contacts', end: false, label: 'Phone book', Icon: BookIcon },
@@ -87,8 +87,8 @@ const ADMIN_ITEMS = [
  * instead of a prop each page has to remember to pass correctly. `end` on the
  * console stops "/" matching every route beneath it.
  */
-export default function SideNav({ role = 'dealer' }) {
-  const items = role === 'admin' ? ADMIN_ITEMS : DEALER_ITEMS;
+export default function SideNav({ role = 'agent' }) {
+  const items = role === 'admin' ? ADMIN_ITEMS : AGENT_ITEMS;
 
   return (
     <aside className="sidenav">

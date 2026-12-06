@@ -63,7 +63,7 @@ function Party({ value, countryCode, withFirm = false }) {
 
   /* The admin's table carries the number in a column of its own, so the name
      cell has room for the firm under it — which is how the reference draws
-     that screen. On the dealer's table the number IS the tooltip, because
+     that screen. On the agent's table the number IS the tooltip, because
      there is nowhere else for it to go. */
   if (withFirm && contact.company) {
     return (

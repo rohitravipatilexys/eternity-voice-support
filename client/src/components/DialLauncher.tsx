@@ -110,12 +110,7 @@ export default function DialLauncher({
     onDial(resolved);
   }
 
-  /**
-   * Dial the keyword directly without writing it into the Number field. The
-   * PHP original had to put it there because it drove the real input and then
-   * dispatched a submit; here it only meant "echo" was left sitting in the
-   * Dial tab afterwards.
-   */
+  /** Dial the keyword without leaving it in the number field. */
   function runDiagnostic(keyword) {
     onDial(keyword);
   }
@@ -286,11 +281,7 @@ export default function DialLauncher({
                   <label className="field-label" htmlFor="dialTarget">
                     Number
                   </label>
-                  {/* Stacked rather than one row, now that the pad is between
-                      the field and the button: the reference's Dial card has
-                      the same three things in the same order, and a Call
-                      button beside the field would have left the pad hanging
-                      under a half-width box. */}
+                  {/* Field, pad, then Call — the same order as the dial card. */}
                   <form className="dial-stack" onSubmit={submit}>
                     <NumberField
                       id="dialTarget"

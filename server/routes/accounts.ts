@@ -13,7 +13,8 @@ import {
   MIN_LENGTH,
 } from '../users.ts';
 import { createApiRouter } from './api-router.ts';
-import { isAgent, roleOf, liveSession, requireAgent, requireAdmin } from './session-guards.ts';
+import { canonicalRole } from '../../shared/contracts.ts';
+import { roleOf, liveSession, requireSignedIn, requireAdmin } from './session-guards.ts';
 
 export const accountsRouter = createApiRouter();
 
@@ -25,19 +26,15 @@ export const accountsRouter = createApiRouter();
  * read the SIP password — acceptable for a demo, not for production. The PHP
  * build has exactly the same property; see the README.
  */
-function endpointCredentials(res, signedInAs, role = 'dealer') {
+function endpointCredentials(res, signedInAs, role = 'agent') {
   /*
    * An admin is handed no SIP credentials at all.
    *
-   * The requirements say administrators neither make nor receive calls, and
-   * this is where that is actually true: without a username and password the
-   * browser never registers the endpoint, so Plivo has nowhere to ring. A
-   * hidden button would have been a decoration on top of a console that was
-   * still holding the line — and since Plivo gives one registration per
-   * endpoint, an admin with a tab open would have been taking the dealer's
-   * calls.
+   * Plivo allows one registration per endpoint. Without a username and
+   * password the browser never registers, so an admin tab cannot take the
+   * line from the agent.
    */
-  if (role === 'admin') {
+  if (canonicalRole(role) === 'admin') {
     return {
       signedInAs: String(signedInAs || ''),
       role: 'admin',
@@ -63,7 +60,7 @@ function endpointCredentials(res, signedInAs, role = 'dealer') {
      shows the first and registers with the second. */
   return {
     signedInAs: String(signedInAs || ''),
-    role: 'dealer',
+    role: 'agent',
     username,
     password,
     supportNumber: String(config.number || ''),
@@ -121,7 +118,7 @@ accountsRouter.post('/session', async (req, res) => {
     req.session.agent = true;
     req.session.user = account.username;
     req.session.userId = account.id;
-    req.session.role = account.role;
+    req.session.role = canonicalRole(account.role);
     req.session.passwordChangedAt = account.passwordChangedAt || '';
     req.session.save((saveErr) => {
       if (saveErr) {
@@ -130,7 +127,7 @@ accountsRouter.post('/session', async (req, res) => {
         req.session = null;
         return res.status(500).json({ error: 'Could not start a session.' });
       }
-      logLogin({ user: account.username, role: account.role, event: 'Login', req });
+      logLogin({ user: account.username, role: canonicalRole(account.role), event: 'Login', req });
       res.json(creds);
     });
   });
@@ -151,7 +148,7 @@ accountsRouter.post('/session', async (req, res) => {
  * saved onto this session so the check that revokes every other session
  * still recognises this one.
  */
-accountsRouter.post('/password', requireAgent, async (req, res) => {
+accountsRouter.post('/password', requireSignedIn, async (req, res) => {
   const current = String((req.body && req.body.current) || '');
   const next = String((req.body && req.body.next) || '');
 

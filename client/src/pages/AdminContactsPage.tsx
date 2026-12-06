@@ -118,7 +118,7 @@ export default function AdminContactsPage({ creds, onSignOut }) {
         </div>
 
         {/* The reference puts the history beside the list, in the same column
-            the dealer's edit card occupies. Same place, different job: one
+            the agent's edit card occupies. Same place, different job: one
             page changes the book, the other says who changed it. */}
         <section className="panel contact-panel" aria-label="Change history">
           <div className="panel-head">

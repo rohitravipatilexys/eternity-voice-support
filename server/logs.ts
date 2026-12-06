@@ -4,7 +4,7 @@
  *
  * Append-only from the application's side — nothing here updates or deletes an
  * entry, only adds one and drops the oldest when the file gets long. That is
- * the whole point of an audit trail: the dealer can edit a contact, and the
+ * the whole point of an audit trail: the agent can edit a contact, and the
  * record that they did so is not something the app offers to tidy away.
  *
  * Both are capped rather than unbounded. A JSON file read and rewritten on

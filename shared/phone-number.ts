@@ -24,3 +24,36 @@ export function matchKey(value: unknown) {
   const digits = String(value ?? '').replace(/[^0-9]/g, '');
   return digits.slice(-10);
 }
+
+function sipUser(value: string): string | null {
+  const stripped = value.trim().replace(/^sips?:/i, '');
+  if (!stripped.includes('@')) return null;
+  const user = stripped.split('@')[0].trim();
+  return user === '' ? '' : user;
+}
+
+/** A SIP user that is this console's endpoint, not a telephone number. */
+export const BROWSER_ENDPOINT_LABEL = 'Browser endpoint';
+
+/**
+ * A call participant as text.
+ *
+ * A numeric SIP user is the caller's number. A non-numeric SIP user is this
+ * console's endpoint. "test" and "echo" stay as typed. `whenBlank` is what
+ * the caller shows for a missing value: the screen says "Unknown", a CSV
+ * cell stays empty.
+ */
+export function formatPartyNumber(value: unknown, countryCode: unknown = '', whenBlank = ''): string {
+  if (value == null || String(value).trim() === '') return whenBlank;
+  const s = String(value).trim();
+  if (/^(test|echo)$/i.test(s)) return s.toLowerCase();
+
+  const user = sipUser(s);
+  if (user !== null) {
+    if (user === '') return whenBlank;
+    return /^\+?[0-9]+$/.test(user) ? toE164(user, countryCode) : BROWSER_ENDPOINT_LABEL;
+  }
+
+  if (/^\+?[0-9][0-9\s()-]*$/.test(s)) return toE164(s, countryCode);
+  return s;
+}

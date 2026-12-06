@@ -1,19 +1,7 @@
 /** Numbers the agent types, and numbers the console shows. */
 
-import { toE164 } from '../../../shared/phone-number.ts';
+import { formatPartyNumber } from '../../../shared/phone-number.ts';
 import { COUNTRIES } from './countries.ts';
-
-/**
- * The user part of a SIP URI, or null when this is not one.
- *
- * "sip:918096424449@phone.plivo.com" -> "918096424449"
- */
-function sipUser(value) {
-  const s = String(value ?? '').trim().replace(/^sips?:/i, '');
-  if (!s.includes('@')) return null;
-  const user = s.split('@')[0].trim();
-  return user === '' ? null : user;
-}
 
 /**
  * What the dial pad hands to Plivo.
@@ -36,24 +24,9 @@ export function dialTarget(typed, dial) {
   return `+${cc}${national}`;
 }
 
-/**
- * A call participant, as E.164.
- *
- * A numeric SIP user is the caller's number. A non-numeric user is this
- * console's own endpoint. "test" and "echo" are left as typed.
- */
+/** A call participant, as E.164. Missing values read as "Unknown". */
 export function fmtNumber(value, countryCode = '') {
-  if (!value) return 'Unknown';
-  const s = String(value).trim();
-  if (/^(test|echo)$/i.test(s)) return s.toLowerCase();
-
-  const user = sipUser(s);
-  if (user !== null) {
-    return /^\+?[0-9]+$/.test(user) ? toE164(user, countryCode) : 'Browser endpoint';
-  }
-
-  if (/^\+?[0-9][0-9\s()-]*$/.test(s)) return toE164(s, countryCode);
-  return s;
+  return formatPartyNumber(value, countryCode, 'Unknown');
 }
 
 /**

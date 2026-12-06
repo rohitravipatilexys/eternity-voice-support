@@ -16,8 +16,8 @@ const PER_PAGE = 20;
 /**
  * Every call, for the admin — the reference's "All calls" screen.
  *
- * The same table the dealer reads, with the number as a column of its own.
- * The dealer does not need it: they recognise their own contacts and the name
+ * The same table the agent reads, with the number as a column of its own.
+ * The agent does not need it: they recognise their own contacts and the name
  * is enough. An admin reading somebody else's day does need it, and the
  * reference has that column for exactly that reason.
  *
