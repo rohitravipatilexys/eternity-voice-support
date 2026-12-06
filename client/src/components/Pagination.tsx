@@ -28,7 +28,7 @@ export function pageItems(page, totalPages) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
-  const items = [1];
+  const items: (number | string)[] = [1];
   const start = Math.max(2, page - WINDOW);
   const end = Math.min(totalPages - 1, page + WINDOW);
 

@@ -60,7 +60,7 @@ export function fmtNumber(value) {
 export function callDuration(call) {
   if (typeof call.durationSec === 'number') return call.durationSec;
   if (call.answeredAt && call.endedAt) {
-    return (new Date(call.endedAt) - new Date(call.answeredAt)) / 1000;
+    return (new Date(call.endedAt).getTime() - new Date(call.answeredAt).getTime()) / 1000;
   }
   return null;
 }

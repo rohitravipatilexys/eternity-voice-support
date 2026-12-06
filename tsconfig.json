@@ -4,6 +4,7 @@
     "module": "NodeNext",
     "jsx": "react-jsx",
     "noEmit": true,
+    "strict": false,
     "allowImportingTsExtensions": true
   },
   "include": ["server/**/*.ts", "shared/**/*.ts", "scripts/**/*.ts", "client/**/*.ts", "client/src/**/*.tsx"],

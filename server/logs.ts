@@ -14,34 +14,35 @@
  */
 import crypto from 'node:crypto';
 import { config } from './config.ts';
+import type { AuditEntry, LoginEntry, ContactEntry } from '../shared/contracts.ts';
 import { jsonFile } from './json-file.ts';
 
 const MAX_ENTRIES = 500;
 
-const loginStore = jsonFile(() => config.loginLogFile);
-const contactStore = jsonFile(() => config.contactLogFile);
+const loginStore = jsonFile<LoginEntry>(() => config.loginLogFile);
+const contactStore = jsonFile<ContactEntry>(() => config.contactLogFile);
 
 function now() {
   return new Date().toISOString();
 }
 
 /** Newest first, trimmed to the cap. */
-function sorted(all, limit) {
+function sorted<T extends AuditEntry>(all: Record<string, T>, limit: number) {
   return Object.values(all)
     .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
     .slice(0, limit);
 }
 
-function append(store, entry) {
+function append<T extends AuditEntry>(store: ReturnType<typeof jsonFile<T>>, entry: Omit<T, 'id' | 'at'>) {
   return store.mutate((all) => {
     const id = crypto.randomUUID();
-    all[id] = { id, at: now(), ...entry };
+    all[id] = { id, at: now(), ...entry } as T;
 
     const keys = Object.keys(all);
     if (keys.length <= MAX_ENTRIES) return all;
 
     const newest = sorted(all, MAX_ENTRIES);
-    const trimmed = {};
+    const trimmed: Record<string, T> = {};
     for (const row of newest) trimmed[row.id] = row;
     return trimmed;
   });

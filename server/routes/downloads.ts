@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import type { DownloadArchive, DownloadEstimate } from '../../shared/contracts.ts';
 import { listCalls } from '../store.ts';
 import {
   parseRange,
@@ -33,7 +34,7 @@ downloadsRouter.post('/downloads/estimate', requireAdmin, async (req, res) => {
     free,
     enoughSpace: !tight,
     error: tight ? 'Not enough disk space to create a ZIP. Ask the administrator.' : null,
-  });
+  } satisfies DownloadEstimate);
 });
 
 downloadsRouter.post('/downloads', requireAdmin, async (req, res) => {
@@ -59,7 +60,7 @@ downloadsRouter.post('/downloads', requireAdmin, async (req, res) => {
       owner: req.session.user,
       includeRecordings: req.body ? req.body.includeRecordings !== false : true,
     });
-    res.json({ ...built, ttlMinutes: Math.round(TTL_MS / 60000) });
+    res.json({ ...built, ttlMinutes: Math.round(TTL_MS / 60000) } satisfies DownloadArchive);
   } catch (err) {
     res.status(500).json({ error: err.message || 'Could not build the archive.' });
   }

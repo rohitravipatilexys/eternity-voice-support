@@ -15,9 +15,23 @@
  */
 import crypto from 'node:crypto';
 import { config } from './config.ts';
+import type { Role, UserSummary } from '../shared/contracts.ts';
 import { jsonFile } from './json-file.ts';
 
-const store = jsonFile(() => config.usersFile);
+interface StoredUser {
+  id: string;
+  username: string;
+  role: Role;
+  hash: string;
+  createdAt: string;
+  passwordChangedAt: string;
+  passwordSetBy: string;
+  lastLoginAt: string | null;
+  failedAttempts: number;
+  lockedUntil: string | null;
+}
+
+const store = jsonFile<StoredUser>(() => config.usersFile);
 
 /**
  * scrypt, from Node's own crypto — no dependency, and the one password hash
@@ -44,7 +58,7 @@ function now() {
 /* ------------------------------------------------------------ hashing */
 
 function scrypt(password, salt, params) {
-  return new Promise((resolve, reject) => {
+  return new Promise<Buffer>((resolve, reject) => {
     crypto.scrypt(
       password,
       salt,
@@ -151,7 +165,7 @@ export function checkStrength(password, username = '') {
  * reverted.
  */
 export async function ensureSeeded() {
-  const seeds = [
+  const candidates: { role: Role; username: string; password: string }[] = [
     {
       role: 'dealer',
       username: String(config.dashboardUser || '').trim(),
@@ -162,7 +176,8 @@ export async function ensureSeeded() {
       username: String(config.adminUser || '').trim(),
       password: String(config.adminPassword || ''),
     },
-  ].filter((s) => s.username !== '' && s.password !== '');
+  ];
+  const seeds = candidates.filter((s) => s.username !== '' && s.password !== '');
 
   if (seeds.length === 0) return { seeded: [] };
 
@@ -203,7 +218,7 @@ export async function ensureSeeded() {
 /* ------------------------------------------------------------- reads */
 
 /** Never the hash. Everything here is safe to put on a screen. */
-export function publicUser(user) {
+export function publicUser(user: StoredUser | null): UserSummary | null {
   if (!user) return null;
   return {
     id: user.id,

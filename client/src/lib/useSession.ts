@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { SessionCredentials } from '../../../shared/contracts.ts';
 import { api } from './api.ts';
 
 /**
@@ -9,7 +10,7 @@ import { api } from './api.ts';
  * PHP build had until GET /api/session was added.
  */
 export function useSession() {
-  const [creds, setCreds] = useState(null);
+  const [creds, setCreds] = useState<SessionCredentials | null>(null);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function useSession() {
     };
   }, []);
 
-  const signIn = useCallback(async (username, password) => {
+  const signIn = useCallback(async (username: string, password: string) => {
     const body = await api.signIn(username, password);
     setCreds(body);
     return body;

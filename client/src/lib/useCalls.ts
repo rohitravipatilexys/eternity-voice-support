@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CallRecord } from '../../../shared/contracts.ts';
 import { api } from './api.ts';
 
 /**
@@ -16,7 +17,7 @@ import { api } from './api.ts';
  * read the whole file.
  */
 export function useCalls({ enabled = true, intervalMs = 2000, pause = false, onUnauthorised }) {
-  const [calls, setCalls] = useState([]);
+  const [calls, setCalls] = useState<CallRecord[]>([]);
   const [updatedAt, setUpdatedAt] = useState(null);
 
   const pauseRef = useRef(pause);

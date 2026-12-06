@@ -1,9 +1,11 @@
-export function isOutbound(call) {
+import type { CallRecord } from './contracts.ts';
+
+export function isOutbound(call: Pick<CallRecord, 'direction'>) {
   return String(call.direction || 'inbound').toLowerCase().startsWith('out');
 }
 
 /** Plivo's dial status first; whether it was answered second. */
-export function outcomeOf(call) {
+export function outcomeOf(call: Pick<CallRecord, 'direction' | 'status' | 'answeredAt'>) {
   const status = String(call.status || '').toLowerCase();
   const out = isOutbound(call);
 
@@ -20,7 +22,10 @@ export function outcomeOf(call) {
 
 const RECORDING_OVERDUE_MS = 24 * 60 * 60 * 1000;
 
-export function recordingStateOf(call, now = Date.now()) {
+export function recordingStateOf(
+  call: Pick<CallRecord, 'recordingUrl' | 'answeredAt' | 'endedAt'>,
+  now = Date.now(),
+) {
   if (call.recordingUrl) return 'Saved';
   if (!call.answeredAt) return 'No audio';
   if (!call.endedAt) return 'In call';

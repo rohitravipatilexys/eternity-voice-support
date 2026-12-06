@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
@@ -95,11 +96,11 @@ export default function RecordingBar({ call, countryCode = '', onClose }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
-        onTimeUpdate={(event) => setAt(event.target.currentTime)}
+        onTimeUpdate={(event) => setAt(event.currentTarget.currentTime)}
         /* The stored length can be missing or wrong; the file itself is the
            authority once the browser has read its metadata. */
         onLoadedMetadata={(event) => {
-          const seconds = event.target.duration;
+          const seconds = event.currentTarget.duration;
           if (Number.isFinite(seconds) && seconds > 0) setTotal(seconds);
         }}
       />
@@ -122,7 +123,7 @@ export default function RecordingBar({ call, countryCode = '', onClose }) {
         className="track"
         ref={trackRef}
         onMouseDown={seek}
-        style={{ '--played': `${pct}%` }}
+        style={{ '--played': `${pct}%` } as CSSProperties}
         role="presentation"
       >
         <input

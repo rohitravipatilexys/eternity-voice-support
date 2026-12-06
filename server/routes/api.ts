@@ -1,3 +1,4 @@
+import type { CallRecord } from '../../shared/contracts.ts';
 import { config, configSources, baseUrl } from '../config.ts';
 import { listCalls, getCall, patchCall, countCalls, now } from '../store.ts';
 import { updatePhoneLine, LEASE_MS } from '../phone-line.ts';
@@ -53,7 +54,7 @@ apiRouter.post('/call-status', requireDealer, async (req, res) => {
   }
   if (uuid === '') return res.status(400).json({ error: 'missing uuid' });
 
-  const patch = { status };
+  const patch: Partial<CallRecord> = { status };
   if (status === 'in-progress') patch.answeredAt = now();
   else patch.endedAt = now();
 

@@ -18,7 +18,7 @@
     "seed:clear": "node --import tsx scripts/seed-demo.ts --clear",
     "health": "node -e \"fetch('http://localhost:'+(process.env.PORT||8090)+'/api/health').then(r=>r.json()).then(j=>console.log(JSON.stringify(j,null,2)))\"",
     "test": "node --import tsx --test",
-    "check:syntax": "tsc --noEmit --noCheck"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -26,6 +26,11 @@
     "tsx": "^4.23.15"
   },
   "devDependencies": {
+    "@types/express": "^4.17.25",
+    "@types/express-session": "^1.19.0",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "concurrently": "^9.1.2",
     "typescript": "^7.0.2"
   }

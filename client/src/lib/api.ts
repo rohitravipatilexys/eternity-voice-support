@@ -1,7 +1,16 @@
 /** Thin wrapper over the server API. Same routes as the PHP build, no .php. */
+import type {
+  CallRecord, Contact, ContactFields, ContactEntry, DownloadArchive, DownloadEstimate,
+  LoginEntry, PhoneLineAction, PhoneLineState, SessionCredentials, UserSummary,
+} from '../../../shared/contracts.ts';
+
+interface ApiError extends Error {
+  status?: number;
+  details?: string[] | null;
+}
 
 /** Throws an Error carrying .status so callers can tell 401 from a real fault. */
-async function request(path, options = {}) {
+async function request<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
     credentials: 'same-origin',
     cache: 'no-store',
@@ -15,7 +24,7 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
-    const err = new Error((body && body.error) || `Request failed (${res.status})`);
+    const err: ApiError = new Error((body && body.error) || `Request failed (${res.status})`);
     err.status = res.status;
     /* Some endpoints report every problem they found, not just the first. The
        message stays the first one so existing callers are unaffected; a form
@@ -34,14 +43,14 @@ const json = (body) => ({
 
 export const api = {
   /** Resolves with credentials when a session is live, rejects with 401 otherwise. */
-  getSession: () => request('/api/session'),
-  signIn: (username, password) => request('/api/session', json({ username, password })),
+  getSession: () => request<SessionCredentials>('/api/session'),
+  signIn: (username: string, password: string) => request<SessionCredentials>('/api/session', json({ username, password })),
   signOut: () => request('/api/logout', { method: 'POST' }),
 
   listCalls: (since = '') =>
-    request(since ? `/api/calls?since=${encodeURIComponent(since)}` : '/api/calls'),
-  phoneLine: (tabId, action, busy = false) =>
-    request('/api/phone-line', { ...json({ tabId, action, busy }), signal: AbortSignal.timeout(4000) }),
+    request<{ calls: CallRecord[] }>(since ? `/api/calls?since=${encodeURIComponent(since)}` : '/api/calls'),
+  phoneLine: (tabId: string, action: PhoneLineAction, busy = false) =>
+    request<{ state: PhoneLineState; leaseMs: number }>('/api/phone-line', { ...json({ tabId, action, busy }), signal: AbortSignal.timeout(4000) }),
   /**
    * keepalive so a refresh or tab close still delivers the release after the
    * document starts going away. A second release for the same tab is a no-op.
@@ -62,10 +71,10 @@ export const api = {
   },
   setCallStatus: (uuid, status) => request('/api/call-status', json({ uuid, status })),
 
-  listContacts: () => request('/api/contacts'),
-  createContact: (contact) => request('/api/contacts', json(contact)),
-  updateContact: (id, contact) =>
-    request(`/api/contacts/${encodeURIComponent(id)}`, { ...json(contact), method: 'PUT' }),
+  listContacts: () => request<{ contacts: Contact[] }>('/api/contacts'),
+  createContact: (contact: ContactFields) => request<{ contact: Contact }>('/api/contacts', json(contact)),
+  updateContact: (id: string, contact: ContactFields) =>
+    request<{ contact: Contact }>(`/api/contacts/${encodeURIComponent(id)}`, { ...json(contact), method: 'PUT' }),
   deleteContact: (id) =>
     request(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
@@ -73,25 +82,25 @@ export const api = {
   changePassword: (current, next) => request('/api/password', json({ current, next })),
 
   /* Admin only; a dealer session gets 403 from all of these. */
-  users: () => request('/api/users'),
+  users: () => request<{ users: UserSummary[]; minLength: number }>('/api/users'),
   setUserPassword: (id, next) =>
-    request(`/api/users/${encodeURIComponent(id)}/password`, json({ next })),
+    request<{ user: UserSummary }>(`/api/users/${encodeURIComponent(id)}/password`, json({ next })),
   unlockUser: (id) => request(`/api/users/${encodeURIComponent(id)}/unlock`, { method: 'POST' }),
 
-  loginLogs: () => request('/api/login-logs'),
-  contactLog: () => request('/api/contact-log'),
+  loginLogs: () => request<{ entries: LoginEntry[] }>('/api/login-logs'),
+  contactLog: () => request<{ entries: ContactEntry[] }>('/api/contact-log'),
 
   /* Downloads. The month rule, the size estimate and the free-space check all
      live on the server; these three only carry the answer back. */
-  downloadsEstimate: (from, to) => request('/api/downloads/estimate', json({ from, to })),
-  createDownload: (from, to) => request('/api/downloads', json({ from, to })),
+  downloadsEstimate: (from, to) => request<DownloadEstimate>('/api/downloads/estimate', json({ from, to })),
+  createDownload: (from, to) => request<DownloadArchive>('/api/downloads', json({ from, to })),
 
   /** Plain <a href> targets: the browser downloads these itself. */
   callListUrl: (from, to) =>
     `/api/downloads/calls.csv?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
   downloadUrl: (id) => `/api/downloads/${encodeURIComponent(id)}`,
 
-  health: () => request('/api/health'),
+  health: () => request<{ dashboardPasswordSet: boolean; endpointConfigured: boolean }>('/api/health'),
 
   /** URL the <audio> element points at; the server proxies it from Plivo. */
   recordingUrl: (uuid) => `/api/recording?uuid=${encodeURIComponent(uuid)}`,

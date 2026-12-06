@@ -186,9 +186,9 @@ npm start
 ```
 
 Use Node 18.19 or newer. The frontend is built by Vite, and the backend
-runs TypeScript through `tsx`. During the mechanical migration,
-`npm run check:syntax` checks the converted source with semantic type
-checking disabled. Run the automated suite with `npm test`.
+runs TypeScript through `tsx`. Run `npm run typecheck` for semantic checking of the frontend, backend,
+and shared code. Strict mode is disabled while remaining implicit types
+are migrated. Run the automated suite with `npm test`.
 
 Then open <http://localhost:8090>. The sign-in password is the one already in
 `../voice-support/config.php`.

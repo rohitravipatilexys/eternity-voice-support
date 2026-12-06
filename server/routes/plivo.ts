@@ -11,6 +11,7 @@
  *
  * The server verifies Plivo's V3 signature before dispatching these routes.
  */
+import type { CallRecord } from '../../shared/contracts.ts';
 import { Router } from 'express';
 import { config, baseUrl } from '../config.ts';
 import { upsertCall, getCall, now } from '../store.ts';
@@ -168,7 +169,7 @@ async function hangup(req, res) {
   else if (existing.answeredAt) status = 'completed';
   else status = !existing.status || existing.status === 'ringing' ? 'missed' : existing.status;
 
-  const patch = {
+  const patch: Partial<CallRecord> = {
     status,
     endedAt: now(),
     hangupCause: p.HangupCauseName || p.HangupCause || null,
@@ -226,7 +227,7 @@ async function recording(req, res) {
   if (seconds !== null && (!Number.isFinite(seconds) || seconds < 0)) seconds = null;
 
   if (uuid && url) {
-    const patch = { recordingUrl: String(url), recordingId: id ? String(id) : null };
+    const patch: Partial<CallRecord> = { recordingUrl: String(url), recordingId: id ? String(id) : null };
     if (seconds !== null) patch.recordingSeconds = seconds;
     await upsertCall(String(uuid), patch);
     console.log(`[recording] stored for call ${uuid} (${seconds ?? '?'}s)`);

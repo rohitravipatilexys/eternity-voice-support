@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { SessionCredentials } from '../../../shared/contracts.ts';
 import { api } from './api.ts';
 import { startRing, stopRing } from './ringtone.ts';
 
@@ -14,10 +15,10 @@ import { startRing, stopRing } from './ringtone.ts';
  *   1. polling /api/calls  -> the history table (what the server saw)
  *   2. this hook           -> ringing and answering the actual audio
  */
-export function usePlivo(creds, onCallChange) {
+export function usePlivo(creds: SessionCredentials | null, onCallChange: () => void) {
   const [registration, setRegistration] = useState({ cls: '', text: 'Connecting…' });
-  const [incoming, setIncoming] = useState(null); // { from }
-  const [active, setActive] = useState(null); // { from, startedAt }
+  const [incoming, setIncoming] = useState<{ from: string } | null>(null);
+  const [active, setActive] = useState<{ from: string; startedAt: number } | null>(null);
   const [muted, setMuted] = useState(false);
   const [dialing, setDialing] = useState(false);
   const [hint, setHint] = useState({ text: '', error: false });
@@ -32,9 +33,9 @@ export function usePlivo(creds, onCallChange) {
     if (muted) setMuted(false);
   }
 
-  const plivoRef = useRef(null);
-  const uuidRef = useRef(null); // CallUUID of whatever is on screen
-  const fromRef = useRef(null); // who we are talking to, inbound or out
+  const plivoRef = useRef<PlivoBrowser | null>(null);
+  const uuidRef = useRef<string | null>(null); // CallUUID of whatever is on screen
+  const fromRef = useRef<string | null>(null); // who we are talking to, inbound or out
   const changeRef = useRef(onCallChange);
   changeRef.current = onCallChange;
 

@@ -39,7 +39,7 @@ function minutesLeft(expiresAt, now) {
   return ms <= 0 ? 0 : Math.ceil(ms / 60000);
 }
 
-function WarnIcon({ tone }) {
+function WarnIcon({ tone }: { tone?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

@@ -45,7 +45,21 @@ function dosDateTime(date) {
   return { time, day };
 }
 
+interface ZipEntry {
+  nameBytes: Buffer;
+  crc: number;
+  size: number;
+  time: number;
+  day: number;
+  localOffset: number;
+}
+
 export class ZipWriter {
+  declare stream: fs.WriteStream;
+  declare entries: ZipEntry[];
+  declare offset: number;
+  declare failed: Error | null;
+
   constructor(filePath) {
     this.stream = fs.createWriteStream(filePath);
     this.entries = [];
@@ -60,7 +74,7 @@ export class ZipWriter {
   write(buffer) {
     this.offset += buffer.length;
     if (this.stream.write(buffer)) return Promise.resolve();
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       this.stream.once('drain', resolve);
       this.stream.once('error', reject);
     });
@@ -150,7 +164,7 @@ export class ZipWriter {
     await this.write(eocd);
 
     const total = this.offset;
-    await new Promise((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
       this.stream.end((err) => (err ? reject(err) : resolve()));
     });
 

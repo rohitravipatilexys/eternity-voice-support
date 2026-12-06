@@ -1,3 +1,7 @@
+import type { ReactNode } from 'react';
+import type { SessionCredentials } from '../../../shared/contracts.ts';
+import type { usePlivo } from '../lib/usePlivo.ts';
+import type { useCallAlert } from '../lib/useCallAlert.ts';
 import { useState } from 'react';
 import SideNav from './SideNav.tsx';
 import AppBar from './AppBar.tsx';
@@ -26,6 +30,15 @@ export default function AppShell({
   onSignOut,
   contentClass = '',
   children,
+}: {
+  title: string;
+  subtitle?: string;
+  creds: SessionCredentials;
+  registration?: ReturnType<typeof usePlivo>['registration'];
+  alerts?: ReturnType<typeof useCallAlert>;
+  onSignOut: () => void;
+  contentClass?: string;
+  children: ReactNode;
 }) {
   const role = (creds && creds.role) || 'dealer';
 

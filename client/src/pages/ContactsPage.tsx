@@ -1,3 +1,4 @@
+import type { Contact } from '../../../shared/contracts.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AppShell from '../components/AppShell.tsx';
@@ -63,7 +64,7 @@ export default function ContactsPage({ creds, onSignOut }) {
 
   const [query, setQuery] = useState('');
   /** null = no panel, 'new' = adding, otherwise the contact being edited. */
-  const [editing, setEditing] = useState(() => (params.get('add') === null ? null : 'new'));
+  const [editing, setEditing] = useState<Contact | 'new' | null>(() => (params.get('add') === null ? null : 'new'));
 
   /* The dashboard's "+ Add" arrives as ?add=1. Take it out of the URL once it
      has been acted on: left there, a refresh — or a back button — would

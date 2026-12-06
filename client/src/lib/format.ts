@@ -140,7 +140,7 @@ const METRO_STD = ['11', '20', '22', '33', '40', '44', '79', '80'];
  *
  * A wrong guess is only ever cosmetic; nothing dials from this.
  */
-export function fmtNumberSpaced(value, countryCode = '', options = {}) {
+export function fmtNumberSpaced(value, countryCode = '', options: { preferLandline?: boolean } = {}) {
   const { preferLandline = false } = options;
 
   const raw = String(value ?? '').trim();
@@ -216,7 +216,7 @@ export function callDuration(call) {
   if (typeof call.durationSec === 'number') return call.durationSec;
   if (call.answeredAt) {
     const end = call.endedAt ? new Date(call.endedAt) : new Date();
-    return (end - new Date(call.answeredAt)) / 1000;
+    return (end.getTime() - new Date(call.answeredAt).getTime()) / 1000;
   }
   return null;
 }

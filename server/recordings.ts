@@ -60,9 +60,14 @@ export function recordingExtension() {
  * turn it straight into a response and the ZIP builder can skip the file and
  * carry on.
  */
+interface RecordingError extends Error {
+  status?: number;
+  detail?: string;
+}
+
 export async function fetchRecording(call) {
   if (!call || !call.recordingUrl) {
-    const err = new Error('No recording for that call.');
+    const err: RecordingError = new Error('No recording for that call.');
     err.status = 404;
     throw err;
   }
@@ -71,7 +76,7 @@ export async function fetchRecording(call) {
   if (cached) return cached;
 
   if (!config.authId || !config.authToken) {
-    const err = new Error('Plivo auth_id / auth_token are not configured.');
+    const err: RecordingError = new Error('Plivo auth_id / auth_token are not configured.');
     err.status = 500;
     throw err;
   }
@@ -82,12 +87,12 @@ export async function fetchRecording(call) {
   try {
     host = new URL(String(call.recordingUrl)).hostname;
   } catch {
-    const err = new Error('Stored recording URL is not a valid URL.');
+    const err: RecordingError = new Error('Stored recording URL is not a valid URL.');
     err.status = 400;
     throw err;
   }
   if (!/(^|\.)plivo\.com$/i.test(host)) {
-    const err = new Error('Recording URL is not a Plivo address.');
+    const err: RecordingError = new Error('Recording URL is not a Plivo address.');
     err.status = 400;
     throw err;
   }
@@ -102,14 +107,14 @@ export async function fetchRecording(call) {
       signal: AbortSignal.timeout(60000),
     });
   } catch (cause) {
-    const err = new Error('Could not fetch the recording from Plivo.');
+    const err: RecordingError = new Error('Could not fetch the recording from Plivo.');
     err.status = 502;
     err.detail = cause && cause.message ? cause.message : null;
     throw err;
   }
 
   if (!upstream.ok) {
-    const err = new Error('Could not fetch the recording from Plivo.');
+    const err: RecordingError = new Error('Could not fetch the recording from Plivo.');
     err.status = 502;
     err.detail = `Plivo answered ${upstream.status}`;
     throw err;

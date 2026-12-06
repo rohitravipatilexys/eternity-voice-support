@@ -1,3 +1,5 @@
+import type { AriaRole } from 'react';
+import type { CallRecord } from '../../../shared/contracts.ts';
 import { api } from '../lib/api.ts';
 import { useMediaQuery } from '../lib/useMediaQuery.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
@@ -102,6 +104,16 @@ export default function CallsTable({
   id,
   role,
   labelledBy,
+}: {
+  calls: CallRecord[];
+  countryCode: string;
+  emptyMessage?: string;
+  onPlay: (call: CallRecord) => void;
+  playingUuid?: string | null;
+  showNumber?: boolean;
+  id?: string;
+  role?: AriaRole;
+  labelledBy?: string;
 }) {
   const stacked = useMediaQuery(STACK_BELOW);
 

@@ -14,16 +14,16 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
-export function jsonFile(fileFor) {
+export function jsonFile<T extends object>(fileFor: () => string) {
   /** Tail of the promise chain — every mutation queues behind the last one. */
-  let queue = Promise.resolve();
+  let queue: Promise<unknown> = Promise.resolve();
 
   function ensureDir(file) {
     const dir = path.dirname(file);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   }
 
-  async function read() {
+  async function read(): Promise<Record<string, T>> {
     try {
       const raw = await fsp.readFile(fileFor(), 'utf8');
       const parsed = JSON.parse(raw);
@@ -39,7 +39,7 @@ export function jsonFile(fileFor) {
     }
   }
 
-  async function write(data) {
+  async function write(data: Record<string, T>) {
     const file = fileFor();
     ensureDir(file);
     const tmp = `${file}.${process.pid}.tmp`;
@@ -48,7 +48,7 @@ export function jsonFile(fileFor) {
   }
 
   /** Read-modify-write, serialised. `mutator` gets the object and returns it. */
-  function mutate(mutator) {
+  function mutate(mutator: (data: Record<string, T>) => Record<string, T> | void | Promise<Record<string, T> | void>) {
     const next = queue.then(async () => {
       const data = await read();
       const updated = (await mutator(data)) || data;

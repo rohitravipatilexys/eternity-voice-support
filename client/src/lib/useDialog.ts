@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { useEffect } from 'react';
 
 const FOCUSABLE =
@@ -15,11 +16,11 @@ const FOCUSABLE =
  * the dial pad's country picker disappears the moment an agent types a "+".
  * A trap that still counted it would send Tab to an element that is not there.
  */
-export function useDialog(open, close, ref) {
+export function useDialog(open: boolean, close: () => void, ref: RefObject<HTMLElement>) {
   useEffect(() => {
     if (!open) return undefined;
 
-    function onKeyDown(event) {
+    function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
         close();
@@ -27,7 +28,7 @@ export function useDialog(open, close, ref) {
       }
       if (event.key !== 'Tab' || !ref.current) return;
 
-      const items = Array.from(ref.current.querySelectorAll(FOCUSABLE)).filter(
+      const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         (node) => node.offsetParent !== null,
       );
       if (!items.length) return;

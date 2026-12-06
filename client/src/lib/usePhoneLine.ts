@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MutableRefObject } from 'react';
+import type { PhoneLineAction, PhoneLineState } from '../../../shared/contracts.ts';
 import { api } from './api.ts';
 
 /** Matches server/phone-line.ts LEASE_MS until the first poll says otherwise. */
@@ -6,9 +8,9 @@ const DEFAULT_LEASE_MS = 3 * 60 * 1000;
 const HEARTBEATS_BEFORE_DROP = 3;
 
 /** Claim and renew this tab's lease. The provider controls SDK registration. */
-export function usePhoneLine(busy, onUnauthorised) {
+export function usePhoneLine(busy: MutableRefObject<boolean>, onUnauthorised?: () => void) {
   const [tabId] = useState(() => crypto.randomUUID());
-  const [line, setLine] = useState('claiming');
+  const [line, setLine] = useState<PhoneLineState | 'claiming' | 'unavailable'>('claiming');
   const [takeover, setTakeover] = useState(0);
   const held = useRef(false);
   const openingUntil = useRef(0);
@@ -18,12 +20,12 @@ export function usePhoneLine(busy, onUnauthorised) {
 
   useEffect(() => {
     let stopped = false;
-    let timer;
+    let timer: ReturnType<typeof setTimeout>;
     let failures = 0;
-    let action = takeover ? 'takeover' : 'claim';
+    let action: PhoneLineAction = takeover ? 'takeover' : 'claim';
     if (takeover) openingUntil.current = 0;
 
-    const show = (state) => {
+    const show = (state: PhoneLineState | 'unavailable') => {
       if (busy.current && (state === 'standby' || state === 'unavailable' || state === 'disconnect')) {
         return;
       }

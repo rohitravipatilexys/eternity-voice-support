@@ -9,11 +9,13 @@
  * with that tab until the longer busy lease elapses, so a hidden in-progress
  * call is not handed to someone who clicked Take over.
  */
+import type { PhoneLineAction, PhoneLineState } from '../shared/contracts.ts';
+
 export const LEASE_MS = 3 * 60 * 1000;
 export const BUSY_LEASE_MS = 30 * 60 * 1000;
 
-let owner;
-let waiting;
+let owner: { id: string; expires: number; busy: boolean } | undefined;
+let waiting: { id: string; expires: number } | undefined;
 
 function leaseMs(busy) {
   return busy ? BUSY_LEASE_MS : LEASE_MS;
@@ -37,7 +39,7 @@ export function releasePhoneLineForSession(sessionId) {
   if (waiting && sessionOf(waiting.id) === sessionId) waiting = undefined;
 }
 
-export function updatePhoneLine(id, action, busy, now = Date.now()) {
+export function updatePhoneLine(id: string, action: PhoneLineAction, busy: boolean, now = Date.now()): PhoneLineState {
   if (owner?.expires <= now) owner = undefined;
   if (waiting?.expires <= now) waiting = undefined;
 

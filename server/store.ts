@@ -1,8 +1,9 @@
 /** Call records keyed by Plivo's CallUUID. */
+import type { CallRecord } from '../shared/contracts.ts';
 import { config } from './config.ts';
 import { jsonFile } from './json-file.ts';
 
-const store = jsonFile(() => config.dataFile);
+const store = jsonFile<CallRecord>(() => config.dataFile);
 
 export function now() {
   return new Date().toISOString();
@@ -32,7 +33,7 @@ export async function getCall(uuid) {
  * Resolves to true when something was updated, so the caller can tell the
  * difference between "applied" and "quietly ignored".
  */
-export async function patchCall(uuid, patch) {
+export async function patchCall(uuid: string, patch: Partial<CallRecord>) {
   if (!uuid) return false;
 
   let applied = false;
@@ -46,7 +47,7 @@ export async function patchCall(uuid, patch) {
 }
 
 /** Create or update one record, keyed by Plivo's CallUUID. */
-export async function upsertCall(uuid, patch) {
+export async function upsertCall(uuid: string, patch: Partial<CallRecord>) {
   if (!uuid) return;
   await store.mutate((calls) => {
     const existing = calls[uuid] || {

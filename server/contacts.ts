@@ -10,9 +10,10 @@
  */
 import crypto from 'node:crypto';
 import { config } from './config.ts';
+import type { Contact } from '../shared/contracts.ts';
 import { jsonFile } from './json-file.ts';
 
-const store = jsonFile(() => config.contactsFile);
+const store = jsonFile<Contact>(() => config.contactsFile);
 
 const LIMITS = { name: 80, company: 80, notes: 500 };
 
@@ -79,7 +80,7 @@ function clean(value) {
  * Returns every problem rather than the first, so a form with two mistakes in
  * it does not have to be submitted twice to learn about both.
  */
-export function validateContact(input, { existing = [], id = null } = {}) {
+export function validateContact(input, { existing = [], id = null }: { existing?: Contact[]; id?: string | null } = {}) {
   const name = clean(input && input.name);
   const number = normaliseNumber(input && input.number);
   const company = clean(input && input.company);

@@ -15,6 +15,7 @@
  * while a real call is in progress: the server is a separate process, so the
  * two could overwrite each other's change.
  */
+import type { CallRecord } from '../shared/contracts.ts';
 import { config } from '../server/config.ts';
 import { getCalls, upsertCall } from '../server/store.ts';
 
@@ -22,7 +23,7 @@ const DEMO_PREFIX = 'demo-';
 
 /* Weighted so the table looks like a real day rather than one status repeated.
    Each entry is [status, weight]. */
-const OUTCOMES = [
+const OUTCOMES: [string, number][] = [
   ['completed', 50],
   ['no-answer', 14],
   ['ringing', 12],
@@ -90,7 +91,7 @@ function makeCall(index, total, spreadMinutes) {
   const outbound = Math.random() < 0.2;
   const supportNumber = config.number || '+911234567890';
 
-  const call = {
+  const call: CallRecord = {
     uuid: `${DEMO_PREFIX}${String(index + 1).padStart(4, '0')}`,
     from: outbound ? supportNumber : randomFrom(),
     to: outbound ? randomFrom() : supportNumber,
