@@ -9,7 +9,8 @@ import { useMediaQuery } from '../lib/useMediaQuery.ts';
 import { usePagination } from '../lib/usePagination.ts';
 import { usePlivoContext } from '../lib/PlivoProvider.tsx';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
-import { fmtNumberSpaced, matchesContact } from '../lib/format.ts';
+import { matchesContact } from '../lib/contact-search.ts';
+import { fmtNumberSpaced } from '../lib/phone-format.ts';
 
 /** Rows per page, the same count the call lists use. */
 const PER_PAGE = 20;

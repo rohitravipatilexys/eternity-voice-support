@@ -87,7 +87,7 @@ export default function ChangePasswordDialog({ minLength = 10, onClose }) {
               onChange={(event) => setCurrent(event.target.value)}
             />
 
-            <label className="field-label field-label-spaced" htmlFor="pwNext">
+            <label className="field-label" htmlFor="pwNext">
               New password
             </label>
             <input
@@ -103,7 +103,7 @@ export default function ChangePasswordDialog({ minLength = 10, onClose }) {
               At least {minLength} characters, and not your username.
             </p>
 
-            <label className="field-label field-label-spaced" htmlFor="pwConfirm">
+            <label className="field-label" htmlFor="pwConfirm">
               New password again
             </label>
             <input

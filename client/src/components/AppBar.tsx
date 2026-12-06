@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Radar from './Radar.tsx';
 import { useMediaQuery } from '../lib/useMediaQuery.ts';
-import { fmtNumberSpaced } from '../lib/format.ts';
+import { fmtNumberSpaced } from '../lib/phone-format.ts';
 
 /**
  * The support line's state, shown beside the number in the bar.

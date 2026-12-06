@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Keypad from './Keypad.tsx';
-import { fmtDuration, fmtNumberSpaced } from '../lib/format.ts';
+import { fmtNumberSpaced } from '../lib/phone-format.ts';
+import { fmtDuration } from '../lib/time-format.ts';
 import { usePlivoContext } from '../lib/PlivoProvider.tsx';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
 

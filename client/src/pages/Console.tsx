@@ -12,7 +12,7 @@ import { useCalls } from '../lib/useCalls.ts';
 import { usePagination } from '../lib/usePagination.ts';
 import { usePlivoContext } from '../lib/PlivoProvider.tsx';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
-import { countBuckets, matchesQuery } from '../lib/format.ts';
+import { countBuckets, matchesQuery } from '../lib/call-filter.ts';
 
 /** Rows per page, once a view has more than this. */
 const PER_PAGE = 20;
@@ -146,9 +146,9 @@ export default function Console({ creds, onSignOut }) {
       >
         <Stats counts={counts} />
 
-        {/* The reference's three-column work area: the dialler, the calls,
-            and the phone book. Below 1600px the book moves under the dialler
-            and the table takes the width back; below 1200px they stack. */}
+        {/* Dialler, calls, and phone book. Three columns from 1760px. Between
+            there and 1420px the book is hidden. Below 1420px the list sits
+            above the other two, and below 920px they stack. */}
         <div className="cols3">
           <DialCard
             countryCode={countryCode}

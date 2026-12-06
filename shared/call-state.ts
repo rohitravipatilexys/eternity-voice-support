@@ -4,6 +4,11 @@ export function isOutbound(call: Pick<CallRecord, 'direction'>) {
   return String(call.direction || 'inbound').toLowerCase().startsWith('out');
 }
 
+/** On an inbound call the console is the "to", so the person is the "from". */
+export function otherParty(call: Pick<CallRecord, 'direction' | 'from' | 'to'>) {
+  return isOutbound(call) ? call.to : call.from;
+}
+
 /** Plivo's dial status first; whether it was answered second. */
 export function outcomeOf(call: Pick<CallRecord, 'direction' | 'status' | 'answeredAt'>) {
   const status = String(call.status || '').toLowerCase();

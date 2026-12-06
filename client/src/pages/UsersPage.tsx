@@ -3,7 +3,7 @@ import AppShell from '../components/AppShell.tsx';
 import { useDialog } from '../lib/useDialog.ts';
 import { useMediaQuery } from '../lib/useMediaQuery.ts';
 import { api } from '../lib/api.ts';
-import { fmtIstShort } from '../lib/format.ts';
+import { fmtIstShort } from '../lib/time-format.ts';
 
 const STACK_BELOW = '(max-width: 767.98px)';
 
@@ -66,7 +66,7 @@ function ResetDialog({ user, minLength, onDone, onClose }) {
             your name.
           </p>
 
-          <label className="field-label field-label-spaced" htmlFor="resetNext">
+          <label className="field-label" htmlFor="resetNext">
             New password
           </label>
           <input
@@ -81,7 +81,7 @@ function ResetDialog({ user, minLength, onDone, onClose }) {
           />
           <p className="field-note muted">At least {minLength} characters.</p>
 
-          <label className="field-label field-label-spaced" htmlFor="resetConfirm">
+          <label className="field-label" htmlFor="resetConfirm">
             New password again
           </label>
           <input

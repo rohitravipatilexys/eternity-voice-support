@@ -8,7 +8,7 @@ import { useCalls } from '../lib/useCalls.ts';
 import { usePagination } from '../lib/usePagination.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
 import { downloadCsv } from '../lib/csv.ts';
-import { matchesQuery } from '../lib/format.ts';
+import { matchesQuery } from '../lib/call-filter.ts';
 import { adminCallCsvRows } from './admin-call-csv.ts';
 
 const PER_PAGE = 20;

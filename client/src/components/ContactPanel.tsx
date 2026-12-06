@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import NumberField, { countryFor } from './NumberField.tsx';
-import { dialTarget, fmtNumberSpaced, splitE164 } from '../lib/format.ts';
+import { dialTarget, fmtNumberSpaced, splitE164 } from '../lib/phone-format.ts';
 import { countryByDial, defaultCountry } from '../lib/countries.ts';
 
 /**

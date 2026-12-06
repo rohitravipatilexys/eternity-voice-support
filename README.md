@@ -648,7 +648,7 @@ controls are different shapes of problem: three items against six.
 Both tables have a search field, filtering in the browser: the pages already
 hold the whole call list from polling, so there is nothing to ask the server
 for and no reason to debounce a few hundred rows. `matchesQuery` in
-`lib/format.ts` has two modes:
+`lib/call-filter.ts` has two modes:
 
 - A query that is basically a number is compared **digit to digit** against
   both ends of the call, so `98765` finds `+91 98765 43210`. Without that the

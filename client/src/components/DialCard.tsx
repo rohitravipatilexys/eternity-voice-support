@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import NumberField, { countryFor } from './NumberField.tsx';
 import Keypad from './Keypad.tsx';
-import { dialTarget, fmtNumberSpaced } from '../lib/format.ts';
+import { dialTarget, fmtNumberSpaced } from '../lib/phone-format.ts';
 import { defaultCountry } from '../lib/countries.ts';
 
 /**

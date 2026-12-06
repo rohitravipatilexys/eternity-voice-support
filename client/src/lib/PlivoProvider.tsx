@@ -3,7 +3,7 @@ import { usePhoneLine } from './usePhoneLine.ts';
 import { usePlivo } from './usePlivo.ts';
 import { useCallAlert } from './useCallAlert.ts';
 import { api } from './api.ts';
-import { fmtNumber } from './format.ts';
+import { fmtNumber } from './phone-format.ts';
 
 /**
  * One Plivo registration for the whole signed-in app.

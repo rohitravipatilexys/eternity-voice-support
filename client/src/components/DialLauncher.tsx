@@ -4,7 +4,8 @@ import NumberField, { countryFor } from './NumberField.tsx';
 import Keypad from './Keypad.tsx';
 import { useDialog } from '../lib/useDialog.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
-import { dialTarget, fmtNumberSpaced, matchesContact } from '../lib/format.ts';
+import { matchesContact } from '../lib/contact-search.ts';
+import { dialTarget, fmtNumberSpaced } from '../lib/phone-format.ts';
 import { defaultCountry } from '../lib/countries.ts';
 
 /** How many contacts the picker lists before it asks you to narrow it down. */

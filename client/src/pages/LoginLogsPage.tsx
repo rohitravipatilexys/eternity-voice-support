@@ -5,7 +5,7 @@ import Pagination from '../components/Pagination.tsx';
 import { api } from '../lib/api.ts';
 import { useMediaQuery } from '../lib/useMediaQuery.ts';
 import { usePagination } from '../lib/usePagination.ts';
-import { fmtIst } from '../lib/format.ts';
+import { fmtIst } from '../lib/time-format.ts';
 
 const PER_PAGE = 20;
 const STACK_BELOW = '(max-width: 767.98px)';

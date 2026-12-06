@@ -2,7 +2,9 @@ import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
-import { fmtDuration, fmtIstShort, fmtNumber, otherParty } from '../lib/format.ts';
+import { otherParty } from '../../../shared/call-state.ts';
+import { fmtNumber } from '../lib/phone-format.ts';
+import { fmtDuration, fmtIstShort } from '../lib/time-format.ts';
 
 function PlayIcon() {
   return (

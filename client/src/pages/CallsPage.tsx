@@ -9,7 +9,7 @@ import { useCalls } from '../lib/useCalls.ts';
 import { usePlivoContext } from '../lib/PlivoProvider.tsx';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
 import { usePagination } from '../lib/usePagination.ts';
-import { countBuckets, matchesFilter, matchesQuery } from '../lib/format.ts';
+import { countBuckets, matchesFilter, matchesQuery } from '../lib/call-filter.ts';
 
 /** Rows per page, once a filter has more than this. */
 const PER_PAGE = 20;
@@ -25,11 +25,11 @@ const FILTERS = {
 };
 
 /**
- * Filtered history with inline recording playback.
+ * Filtered history with a player under the table.
  *
  * Polls more slowly than the console — this is a review screen, not a live
- * one — and stops entirely while a recording is playing, so the table is not
- * rebuilt underneath the player.
+ * one. The player sits outside the table, so a poll does not rebuild the row
+ * under it, and playback does not pause the poll.
  */
 export default function CallsPage({ creds, onSignOut }) {
   /* The history page is a signed-in page like any other, so a call can arrive
@@ -72,9 +72,6 @@ export default function CallsPage({ creds, onSignOut }) {
   );
 
   const pages = usePagination(rows, PER_PAGE, `${filter}|${query}`);
-
-  /* The player sits outside the table now, so changing page no longer
-     interrupts it — and the poll no longer has to pause for it either. */
 
   return (
     <AppShell

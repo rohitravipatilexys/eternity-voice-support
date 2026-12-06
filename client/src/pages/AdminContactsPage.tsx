@@ -4,7 +4,9 @@ import SearchBox from '../components/SearchBox.tsx';
 import { api } from '../lib/api.ts';
 import { useMediaQuery } from '../lib/useMediaQuery.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
-import { fmtIstShort, fmtNumberSpaced, matchesContact } from '../lib/format.ts';
+import { matchesContact } from '../lib/contact-search.ts';
+import { fmtNumberSpaced } from '../lib/phone-format.ts';
+import { fmtIstShort } from '../lib/time-format.ts';
 
 const STACK_BELOW = '(max-width: 767.98px)';
 

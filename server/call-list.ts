@@ -1,31 +1,15 @@
 /** Format stored calls for CSV exports and name their recording files. */
-import { isOutbound, outcomeOf, recordingStateOf } from '../shared/call-state.ts';
+import { formatDuration, formatIst } from '../shared/call-format.ts';
+import { isOutbound, otherParty, outcomeOf, recordingStateOf } from '../shared/call-state.ts';
 import { config } from './config.ts';
 import { matchKey, toE164 } from '../shared/phone-number.ts';
 import { listContacts } from './contacts.ts';
 import { CALL_COLUMNS, callRow, toCsv } from '../shared/call-csv.ts';
 import { recordingExtension } from './recordings.ts';
 
-/** "26 Nov, 14:51:09", always Indian Standard Time — the column says so. */
+/** IST clock for a cell. Empty when the instant is missing; the screen shows an em dash. */
 export function fmtIst(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const zone = { timeZone: 'Asia/Kolkata' };
-  const date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', ...zone });
-  const time = d.toLocaleTimeString('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-    ...zone,
-  });
-  return `${date}, ${time}`;
-}
-
-/** On an inbound call the console is the "to", so the person is the "from". */
-export function otherParty(call) {
-  return isOutbound(call) ? call.to : call.from;
+  return formatIst(iso) ?? '';
 }
 
 /** The user part of a SIP URI is the caller's number; the rest is a label. */
@@ -45,6 +29,12 @@ export function fmtNumber(value) {
   return s;
 }
 
+/**
+ * Seconds for an export.
+ *
+ * Blank unless the call has both an answer and an end. A live call's clock
+ * belongs on screen, not in a file.
+ */
 export function callDuration(call) {
   if (typeof call.durationSec === 'number') return call.durationSec;
   if (call.answeredAt && call.endedAt) {
@@ -53,11 +43,10 @@ export function callDuration(call) {
   return null;
 }
 
+/** mm:ss, or an empty cell when there is no duration. */
 export function fmtDuration(seconds) {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return '';
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return formatDuration(seconds);
 }
 
 /** The name a recording is given inside an archive. */

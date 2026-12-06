@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
-import { fmtNumberSpaced, matchesContact } from '../lib/format.ts';
+import { matchesContact } from '../lib/contact-search.ts';
+import { fmtNumberSpaced } from '../lib/phone-format.ts';
 
 /**
  * How many rows fit before the column becomes a list to scroll rather than a
