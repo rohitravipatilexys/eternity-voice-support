@@ -1,6 +1,5 @@
-import type { CallRecord } from '../../shared/contracts.ts';
 import { config, configSources, baseUrl } from '../config.ts';
-import { listCalls, getCall, patchCall, countCalls, now } from '../store.ts';
+import { listCalls, getCall, applyCallEvent, countCalls, now } from '../store.ts';
 import { updatePhoneLine, LEASE_MS } from '../phone-line.ts';
 import {
   listContacts,
@@ -54,24 +53,18 @@ apiRouter.post('/call-status', requireDealer, async (req, res) => {
   }
   if (uuid === '') return res.status(400).json({ error: 'missing uuid' });
 
-  const patch: Partial<CallRecord> = { status };
-  if (status === 'in-progress') patch.answeredAt = now();
-  else patch.endedAt = now();
-
   /*
-   * patchCall, not upsertCall: this must never create a record.
-   *
    * The browser reports on the leg Plivo rang in the browser, and that leg has
    * its own CallUUID — not the UUID of the call the webhooks recorded. Creating
    * a row from it produced a phantom "Unknown / Unknown" duplicate of a call
    * that was already in the history, with no numbers, no cause and no duration,
-   * which then counted towards the Handled total.
-   *
-   * Dropping an unknown UUID loses nothing: the webhooks are the source of
-   * truth for every field, and this call only ever refined a status they had
-   * already written.
+   * which then counted towards the Handled total. An unknown UUID is ignored.
    */
-  const applied = await patchCall(uuid, patch);
+  const applied = await applyCallEvent(uuid, {
+    type: 'browser',
+    status: status as 'in-progress' | 'completed' | 'rejected',
+    at: now(),
+  });
   res.json({ ok: true, applied });
 });
 

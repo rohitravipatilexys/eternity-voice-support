@@ -1,5 +1,6 @@
 /** Call records keyed by Plivo's CallUUID. */
 import type { CallRecord } from '../shared/contracts.ts';
+import { transitionCall, type CallEvent } from './call-transition.ts';
 import { config } from './config.ts';
 import { jsonFile } from './json-file.ts';
 
@@ -19,27 +20,31 @@ export async function getCall(uuid) {
   return calls[uuid] || null;
 }
 
+const COMPARED = [
+  'from', 'to', 'direction', 'status', 'startedAt', 'answeredAt', 'endedAt',
+  'hangupCause', 'durationSec', 'recordingUrl', 'recordingId', 'recordingSeconds',
+];
+
+function sameCall(left, right) {
+  return COMPARED.every((key) => (left[key] ?? null) === (right[key] ?? null));
+}
+
 /**
- * Update a call that already exists, and do nothing at all otherwise.
+ * Apply one call event to the current row, inside the write queue.
  *
- * The counterpart to upsertCall, for callers that have a CallUUID but no
- * business inventing a call record from it. The browser is the only such
- * caller: the leg Plivo rings in the browser carries its own CallUUID, which
- * is not the UUID of the call the webhooks recorded. Routing those through
- * upsertCall minted a second, half-empty row for the same conversation —
- * "Unknown / Unknown", no cause, no duration — sitting in the history beside
- * the real one and counting towards the totals.
- *
- * Resolves to true when something was updated, so the caller can tell the
- * difference between "applied" and "quietly ignored".
+ * A duplicate that changes nothing does not bump updatedAt. Resolves to true
+ * when the row was created or changed.
  */
-export async function patchCall(uuid: string, patch: Partial<CallRecord>) {
+export async function applyCallEvent(uuid: string, event: CallEvent) {
   if (!uuid) return false;
 
   let applied = false;
   await store.mutate((calls) => {
-    if (!calls[uuid]) return calls;
-    calls[uuid] = { ...calls[uuid], ...patch, updatedAt: now() };
+    const existing = calls[uuid] || null;
+    const next = transitionCall(uuid, existing, event);
+    if (!next) return calls;
+    if (existing && sameCall(existing, next)) return calls;
+    calls[uuid] = { ...next, uuid, updatedAt: now() };
     applied = true;
     return calls;
   });

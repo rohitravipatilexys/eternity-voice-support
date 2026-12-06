@@ -13,7 +13,7 @@ import {
   MIN_LENGTH,
 } from '../users.ts';
 import { createApiRouter } from './api-router.ts';
-import { isAgent, roleOf, requireAgent, requireAdmin } from './session-guards.ts';
+import { isAgent, roleOf, liveSession, requireAgent, requireAdmin } from './session-guards.ts';
 
 export const accountsRouter = createApiRouter();
 
@@ -78,8 +78,8 @@ function endpointCredentials(res, signedInAs, role = 'dealer') {
 
 /* ------------------------------------------------------------ session */
 
-accountsRouter.get('/session', (req, res) => {
-  if (!isAgent(req)) return res.status(401).json({ error: 'Not signed in.' });
+accountsRouter.get('/session', async (req, res) => {
+  if (!(await liveSession(req))) return res.status(401).json({ error: 'Not signed in.' });
   const creds = endpointCredentials(res, req.session.user, roleOf(req));
   if (creds) res.json(creds);
 });
@@ -122,8 +122,17 @@ accountsRouter.post('/session', async (req, res) => {
     req.session.user = account.username;
     req.session.userId = account.id;
     req.session.role = account.role;
-    logLogin({ user: account.username, role: account.role, event: 'Login', req });
-    req.session.save(() => res.json(creds));
+    req.session.passwordChangedAt = account.passwordChangedAt || '';
+    req.session.save((saveErr) => {
+      if (saveErr) {
+        // Drop the session before the response ends, or the cookie middleware
+        // will save it anyway and the 500 still signs the agent in.
+        req.session = null;
+        return res.status(500).json({ error: 'Could not start a session.' });
+      }
+      logLogin({ user: account.username, role: account.role, event: 'Login', req });
+      res.json(creds);
+    });
   });
 });
 
@@ -136,9 +145,11 @@ accountsRouter.post('/session', async (req, res) => {
  * this is: it proves the person at the keyboard is the account holder rather
  * than whoever found the laptop unlocked.
  *
- * The session survives. Signing someone out of the console because they
+ * This session survives. Signing someone out of the console because they
  * improved their password would be a small punishment for doing the right
- * thing — and on this app it could drop a call.
+ * thing — and on this app it could drop a call. The new password stamp is
+ * saved onto this session so the check that revokes every other session
+ * still recognises this one.
  */
 accountsRouter.post('/password', requireAgent, async (req, res) => {
   const current = String((req.body && req.body.current) || '');
@@ -160,9 +171,21 @@ accountsRouter.post('/password', requireAgent, async (req, res) => {
   if (result.errors.length) {
     return res.status(400).json({ error: result.errors[0], errors: result.errors });
   }
+  if (!result.user) return res.status(500).json({ error: 'Could not update the session.' });
 
+  // The password is already stored. Record that even if this session cannot
+  // be renewed, so the audit is not missing a change that took effect.
   logLogin({ user: user.username, role: user.role, event: 'Password changed', req });
-  res.json({ ok: true, minLength: MIN_LENGTH });
+  req.session.passwordChangedAt = result.user.passwordChangedAt || '';
+  req.session.save((saveErr) => {
+    if (saveErr) {
+      req.session = null;
+      return res.status(500).json({
+        error: 'Your password was changed. Sign in again with the new password.',
+      });
+    }
+    res.json({ ok: true, minLength: MIN_LENGTH });
+  });
 });
 
 /* ---------------------------------------------------- admin: accounts */

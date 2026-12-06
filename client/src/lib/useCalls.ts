@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CallRecord } from '../../../shared/contracts.ts';
 import { api } from './api.ts';
+import { createRefreshQueue } from './call-refresh.ts';
 
 /**
  * Polls the call list.
@@ -26,12 +27,16 @@ export function useCalls({ enabled = true, intervalMs = 2000, pause = false, onU
   unauthorisedRef.current = onUnauthorised;
 
   const sinceRef = useRef('');
+  const queueRef = useRef(null);
+  if (queueRef.current === null) queueRef.current = createRefreshQueue();
+  const queue = queueRef.current;
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(() => queue.request(async (epoch) => {
     if (pauseRef.current) return;
     const since = sinceRef.current;
     try {
       const body = await api.listCalls(since);
+      if (epoch !== queue.epoch()) return;
       const incoming = body.calls || [];
       setCalls((current) => {
         if (!since) return incoming;
@@ -48,10 +53,11 @@ export function useCalls({ enabled = true, intervalMs = 2000, pause = false, onU
       if (stamp) sinceRef.current = stamp;
       setUpdatedAt(new Date());
     } catch (err) {
+      if (epoch !== queue.epoch()) return;
       if (err.status === 401 && unauthorisedRef.current) unauthorisedRef.current();
       // anything else is transient; the next tick retries
     }
-  }, []);
+  }), [queue]);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -74,10 +80,11 @@ export function useCalls({ enabled = true, intervalMs = 2000, pause = false, onU
     start();
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      queue.bump();
       stop();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [enabled, intervalMs, refresh]);
+  }, [enabled, intervalMs, refresh, queue]);
 
   return { calls, updatedAt, refresh };
 }

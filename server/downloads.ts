@@ -10,6 +10,7 @@
  */
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
+import { once } from 'node:events';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { config } from './config.ts';
@@ -30,6 +31,12 @@ const BYTES_PER_SECOND = 4042;
 
 /** id -> { owner, file, filename, bytes, expiresAt } */
 const archives = new Map();
+
+/** Temp files a build still has open. The sweep skips these and only these. */
+const activeTemps = new Set();
+
+/** Not a .zip, so the orphan-zip pass cannot treat an in-progress export as litter. */
+export const ARCHIVE_PARTIAL_SUFFIX = '.zip.partial';
 
 function downloadsDir() {
   return path.join(path.dirname(config.dataFile), 'downloads');
@@ -144,22 +151,34 @@ export function archiveName(from, to) {
  * Plivo URL in a month of calls should not cost the other two hundred, so the
  * failures are collected and handed back to be shown.
  */
-export async function build({ from, to, owner, includeRecordings = true }) {
+export async function build({
+  from,
+  to,
+  owner,
+  includeRecordings = true,
+  whileBuilding = undefined,
+  beforeRename = undefined,
+}) {
   const dir = downloadsDir();
   await fsp.mkdir(dir, { recursive: true });
 
   const id = crypto.randomUUID();
-  const file = path.join(dir, `${id}.zip`);
   const filename = archiveName(from, to);
+  const temp = path.join(dir, `${id}${ARCHIVE_PARTIAL_SUFFIX}`);
+  const file = path.join(dir, `${id}.zip`);
 
   const calls = (await listCalls()).filter((call) => inRange(call, from, to));
-  const zip = new ZipWriter(file);
+  const zip = new ZipWriter(temp);
   const failures = [];
   let added = 0;
 
   const hashes = new Map();
+  activeTemps.add(temp);
 
   try {
+    if (zip.stream.pending) await once(zip.stream, 'ready');
+    if (whileBuilding) await whileBuilding({ id, tempFile: temp, finalFile: file });
+
     if (includeRecordings) {
       for (const call of calls) {
         if (!call.recordingUrl) continue;
@@ -182,14 +201,39 @@ export async function build({ from, to, owner, includeRecordings = true }) {
 
     const { bytes } = await zip.close();
     const expiresAt = new Date(Date.now() + TTL_MS).toISOString();
-    archives.set(id, { owner, file, filename, bytes, expiresAt });
-
-    return { id, filename, bytes, recordings: added, failures, expiresAt };
+    const published = await publishArchive({
+      id, owner, file, filename, bytes, expiresAt, temp, beforeRename,
+    });
+    return { ...published, recordings: added, failures };
   } catch (err) {
     zip.destroy();
-    await fsp.rm(file, { force: true }).catch(() => {});
+    archives.delete(id);
+    await removeFile(temp);
+    throw err;
+  } finally {
+    activeTemps.delete(temp);
+  }
+}
+
+/**
+ * Register the finished archive, then rename it into the .zip name the sweep
+ * knows about. The download id is only useful once that rename has landed.
+ */
+async function publishArchive({ id, owner, file, filename, bytes, expiresAt, temp, beforeRename }) {
+  archives.set(id, { owner, file, filename, bytes, expiresAt });
+  try {
+    if (beforeRename) await beforeRename({ id, tempFile: temp, finalFile: file });
+    await fsp.rename(temp, file);
+  } catch (err) {
+    archives.delete(id);
+    await removeFile(temp);
     throw err;
   }
+  return { id, filename, bytes, expiresAt };
+}
+
+async function removeFile(file) {
+  await fsp.rm(file, { force: true }).catch(() => {});
 }
 
 /* -------------------------------------------------------- fetch back */
@@ -236,8 +280,12 @@ export async function sweep() {
 
   const live = new Set([...archives.values()].map((entry) => path.basename(entry.file)));
   for (const name of names) {
-    if (!name.endsWith('.zip') || live.has(name)) continue;
-    await fsp.rm(path.join(dir, name), { force: true }).catch(() => {});
+    const full = path.join(dir, name);
+    if (activeTemps.has(full)) continue;
+    const partial = name.endsWith(ARCHIVE_PARTIAL_SUFFIX);
+    const orphanZip = name.endsWith('.zip') && !live.has(name);
+    if (!partial && !orphanZip) continue;
+    await fsp.rm(full, { force: true }).catch(() => {});
     removed += 1;
   }
 

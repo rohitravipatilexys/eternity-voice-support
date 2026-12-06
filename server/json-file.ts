@@ -60,5 +60,10 @@ export function jsonFile<T extends object>(fileFor: () => string) {
     return next;
   }
 
-  return { read, mutate };
+  /** Resolves when every queued write has finished, including a failed one. */
+  function idle() {
+    return queue;
+  }
+
+  return { read, mutate, idle };
 }

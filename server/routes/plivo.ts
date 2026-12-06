@@ -11,10 +11,9 @@
  *
  * The server verifies Plivo's V3 signature before dispatching these routes.
  */
-import type { CallRecord } from '../../shared/contracts.ts';
 import { Router } from 'express';
 import { config, baseUrl } from '../config.ts';
-import { upsertCall, getCall, now } from '../store.ts';
+import { applyCallEvent, now } from '../store.ts';
 import {
   xe,
   sendXml,
@@ -44,11 +43,14 @@ async function answer(req, res) {
   const from = p.From || 'unknown';
   const to = p.To || config.number || '';
 
-  await upsertCall(uuid, {
+  await applyCallEvent(uuid, {
+    type: 'start',
+    at: now(),
     from,
     to,
     direction: p.Direction || 'inbound',
     status: 'ringing',
+    answeredAt: null,
   });
 
   const endpoint = String(config.endpointUsername || '').trim();
@@ -103,12 +105,15 @@ async function outbound(req, res) {
    * confirms the microphone is actually capturing.
    */
   if (probe === 'test' || probe === 'echo') {
-    await upsertCall(uuid, {
+    const at = now();
+    await applyCallEvent(uuid, {
+      type: 'start',
+      at,
       from,
       to: probe,
       direction: 'outbound',
       status: 'in-progress',
-      answeredAt: now(),
+      answeredAt: at,
     });
 
     let xml =
@@ -129,11 +134,14 @@ async function outbound(req, res) {
     return sendXml(res, xml);
   }
 
-  await upsertCall(uuid, {
+  await applyCallEvent(uuid, {
+    type: 'start',
+    at: now(),
     from,
     to: raw !== '' ? raw : 'unknown',
     direction: 'outbound',
     status: 'ringing',
+    answeredAt: null,
   });
 
   if (parsed === null) {
@@ -158,37 +166,41 @@ async function outbound(req, res) {
 
 /* -------------------------------------------------------------- events */
 
-/** Final state, duration and hangup cause. */
+/** Final state, duration and hangup cause. The status is chosen on the row being written. */
 async function hangup(req, res) {
   const p = params(req);
   const uuid = p.CallUUID || null;
-  const existing = await getCall(uuid);
-
-  let status;
-  if (existing === null) status = 'missed';
-  else if (existing.answeredAt) status = 'completed';
-  else status = !existing.status || existing.status === 'ringing' ? 'missed' : existing.status;
-
-  const patch: Partial<CallRecord> = {
-    status,
-    endedAt: now(),
-    hangupCause: p.HangupCauseName || p.HangupCause || null,
-  };
+  let durationSec = null;
   if (p.Duration !== undefined && p.Duration !== '') {
-    patch.durationSec = parseInt(p.Duration, 10) || 0;
+    const parsed = parseInt(p.Duration, 10);
+    durationSec = Number.isFinite(parsed) ? parsed : null;
   }
 
-  await upsertCall(uuid, patch);
+  await applyCallEvent(uuid, {
+    type: 'hangup',
+    at: now(),
+    cause: p.HangupCauseName || p.HangupCause || null,
+    durationSec,
+  });
   res.sendStatus(200);
+}
+
+const DIAL_OUTCOMES = new Set(['completed', 'no-answer', 'busy', 'failed', 'cancel', 'cancelled']);
+
+/** Plivo's dial result, or `failed` when the status is not one this console stores. */
+function dialOutcome(raw) {
+  const status = String(raw || '').trim().toLowerCase();
+  if (status === '') return 'no-answer';
+  return DIAL_OUTCOMES.has(status) ? status : 'failed';
 }
 
 /** Fires once the dial finishes: completed, no-answer, busy or failed. */
 async function dialDone(req, res) {
   const p = params(req);
-  const dialStatus = String(p.DialStatus || 'no-answer');
-  await upsertCall(p.CallUUID || null, {
-    status: dialStatus === 'completed' ? 'completed' : dialStatus,
-    endedAt: now(),
+  await applyCallEvent(p.CallUUID || null, {
+    type: 'dial-status',
+    at: now(),
+    status: dialOutcome(p.DialStatus),
   });
   res.sendStatus(200);
 }
@@ -199,7 +211,7 @@ async function dialEvents(req, res) {
   const uuid = p.CallUUID || p.ParentCallUUID || null;
   const event = p.Event || p.DialAction || '';
   if (event === 'DialAnswer' || event === 'answer') {
-    await upsertCall(uuid, { status: 'in-progress', answeredAt: now() });
+    await applyCallEvent(uuid, { type: 'answer', at: now() });
   }
   res.sendStatus(200);
 }
@@ -227,9 +239,13 @@ async function recording(req, res) {
   if (seconds !== null && (!Number.isFinite(seconds) || seconds < 0)) seconds = null;
 
   if (uuid && url) {
-    const patch: Partial<CallRecord> = { recordingUrl: String(url), recordingId: id ? String(id) : null };
-    if (seconds !== null) patch.recordingSeconds = seconds;
-    await upsertCall(String(uuid), patch);
+    await applyCallEvent(String(uuid), {
+      type: 'recording',
+      at: now(),
+      url: String(url),
+      id: id ? String(id) : null,
+      seconds,
+    });
     console.log(`[recording] stored for call ${uuid} (${seconds ?? '?'}s)`);
   } else {
     console.warn('[recording] callback missing uuid or RecordUrl:', JSON.stringify(p));

@@ -121,6 +121,11 @@ export async function listLogins(limit = MAX_ENTRIES) {
   return sorted(await loginStore.read(), limit);
 }
 
+/** Wait until a sign-in audit write already in flight has hit disk. */
+export function whenLoginLogIdle() {
+  return loginStore.idle();
+}
+
 /* ---------------------------------------------------- phone book trail */
 
 /** One line per contact added, changed or removed, and by whom. */

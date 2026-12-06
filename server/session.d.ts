@@ -7,5 +7,6 @@ declare module 'express-session' {
     user: string;
     userId: string;
     role: Role;
+    passwordChangedAt: string;
   }
 }
