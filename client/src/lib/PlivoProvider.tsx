@@ -1,9 +1,30 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import type { SessionCredentials } from '../../../shared/contracts.ts';
 import { usePhoneLine } from './usePhoneLine.ts';
 import { usePlivo } from './usePlivo.ts';
 import { useCallAlert } from './useCallAlert.ts';
 import { api } from './api.ts';
 import { fmtNumber } from './phone-format.ts';
+
+type PlivoHook = ReturnType<typeof usePlivo>;
+type CallAlerts = ReturnType<typeof useCallAlert>;
+
+interface PlivoContextValue {
+  plivo: PlivoHook;
+  alerts: CallAlerts;
+  callVersion: number;
+  incomingFrom: string | null;
+  countryCode: string;
+  recordCalls: boolean;
+}
 
 /**
  * One Plivo registration for the whole signed-in app.
@@ -21,9 +42,17 @@ import { fmtNumber } from './phone-format.ts';
  *
  * Only the tab holding the server lease registers with the shared endpoint.
  */
-const PlivoContext = createContext(null);
+const PlivoContext = createContext<PlivoContextValue | null>(null);
 
-export function PlivoProvider({ creds, onUnauthorised, children }) {
+export function PlivoProvider({
+  creds,
+  onUnauthorised,
+  children,
+}: {
+  creds: SessionCredentials;
+  onUnauthorised: () => void;
+  children: ReactNode;
+}) {
   /**
    * Bumped whenever the SDK sees something the history table should re-read.
    * A counter rather than a callback registry: pages come and go with
@@ -67,7 +96,7 @@ export function PlivoProvider({ creds, onUnauthorised, children }) {
    * server already wrote the real number when it answered the /plivo/answer
    * webhook, so that record is the fallback.
    */
-  const [recordedCaller, setRecordedCaller] = useState(null);
+  const [recordedCaller, setRecordedCaller] = useState<string | null>(null);
 
   const sdkCaller = plivo.incoming ? plivo.incoming.from : null;
   // A usable caller formats to a number; anything else is a label.

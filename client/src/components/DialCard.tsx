@@ -13,8 +13,9 @@ import { useDialEntry } from '../lib/useDialEntry.ts';
  * live — but an agent on the console should not have to open anything to
  * make a call.
  *
- * The typed number is useDialEntry, the same state the dialog uses, so a
- * number typed here resolves to exactly what the dialog would have sent.
+ * Both this card and the floating dialog call useDialEntry — the same
+ * resolution rules, separate fields. A number typed here is promoted the way
+ * the dialog would promote it; the dialog still clears its own field when opened.
  */
 export default function DialCard({
   countryCode = '',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SessionCredentials } from '../../../shared/contracts.ts';
 import { api } from './api.ts';
 import { startRing, stopRing } from './ringtone.ts';
@@ -23,16 +23,6 @@ export function usePlivo(creds: SessionCredentials | null, onCallChange: () => v
   const [dialing, setDialing] = useState(false);
   const [hint, setHint] = useState({ text: '', error: false });
 
-  /* Dropping the credentials logs the SDK out in the effect below. Clear the
-     call flags in this render so a stale incoming/active/dialing does not keep
-     the tab reporting busy after the line has moved on. */
-  if (!creds) {
-    if (incoming) setIncoming(null);
-    if (active) setActive(null);
-    if (dialing) setDialing(false);
-    if (muted) setMuted(false);
-  }
-
   const plivoRef = useRef<PlivoBrowser | null>(null);
   const uuidRef = useRef<string | null>(null); // CallUUID of whatever is on screen
   const fromRef = useRef<string | null>(null); // who we are talking to, inbound or out
@@ -54,6 +44,19 @@ export function usePlivo(creds: SessionCredentials | null, onCallChange: () => v
     },
     [notify],
   );
+
+  /* Dropping the credentials logs the SDK out in the set-up effect below.
+     Clear the call flags before paint: PlivoProvider copies busy from this
+     state into a ref that usePhoneLine reads on poll. useEffect would leave
+     one frame (and an unlucky poll) still busy, which blocks disconnect and
+     tells the server to hold a busy lease after this tab is no longer active. */
+  useLayoutEffect(() => {
+    if (creds) return;
+    setIncoming(null);
+    setActive(null);
+    setDialing(false);
+    setMuted(false);
+  }, [creds]);
 
   /* ----------------------------------------------------------- set-up */
 
