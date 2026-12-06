@@ -59,6 +59,27 @@ import {
 
 export const apiRouter = Router();
 
+/*
+ * Express 4 does not catch a rejected promise from an async route. On Node 18
+ * that unhandled rejection ends the process. A corrupt contacts or login file
+ * throws on purpose, so every handler has to land in the error middleware,
+ * which answers 500 and leaves the server up.
+ */
+for (const method of ['get', 'post', 'put', 'delete']) {
+  const register = apiRouter[method].bind(apiRouter);
+  apiRouter[method] = (path, ...handlers) => register(path, ...handlers.map((handler) => {
+    if (typeof handler !== 'function' || handler.length >= 4) return handler;
+    return (req, res, next) => {
+      try {
+        const result = handler(req, res, next);
+        if (result && typeof result.catch === 'function') result.catch(next);
+      } catch (error) {
+        next(error);
+      }
+    };
+  }));
+}
+
 /* ------------------------------------------------------------- helpers */
 
 /* sameSecret lived here while the two passwords were plain strings in the

@@ -111,6 +111,8 @@ export function logLogin({ user, role, event, req }) {
     event: String(event || ''),
     device: describeDevice(req && req.get && req.get('user-agent')),
     ip: clientIp(req),
+  }).catch((error) => {
+    console.error('[log] could not record sign-in event:', error.message);
   });
 }
 
@@ -128,6 +130,8 @@ export function logContactChange({ user, action, contact, detail }) {
     contactId: contact ? String(contact.id || '') : '',
     name: contact ? String(contact.name || '') : '',
     detail: String(detail || ''),
+  }).catch((error) => {
+    console.error('[log] could not record contact change:', error.message);
   });
 }
 

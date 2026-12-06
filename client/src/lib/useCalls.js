@@ -10,6 +10,10 @@ import { api } from './api.js';
  *
  * `pause` stops the table being rebuilt underneath a recording that is
  * currently playing — rebuilding would reset the <audio> element.
+ *
+ * After the first full list, later polls ask only for rows changed since
+ * that response, and those rows are merged in. The export endpoints still
+ * read the whole file.
  */
 export function useCalls({ enabled = true, intervalMs = 2000, pause = false, onUnauthorised }) {
   const [calls, setCalls] = useState([]);

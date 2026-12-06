@@ -32,10 +32,15 @@ export function jsonFile(fileFor) {
     try {
       const raw = await fsp.readFile(fileFor(), 'utf8');
       const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-    } catch {
-      // missing or corrupt: start clean rather than taking the app down
-      return {};
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('JSON store must contain an object');
+      }
+      return parsed;
+    } catch (error) {
+      // A missing file is a new store. Anything else must not be written
+      // back as {}, which is how a torn read used to wipe the accounts.
+      if (error.code === 'ENOENT') return {};
+      throw error;
     }
   }
 

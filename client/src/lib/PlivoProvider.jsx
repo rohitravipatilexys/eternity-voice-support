@@ -207,14 +207,20 @@ export function PlivoProvider({ creds, onUnauthorised, children }) {
       }}
     >
       {line !== 'active' && (
-        <div role="status">
-          {line === 'claiming' && 'Checking the support line…'}
-          {line === 'waiting' && 'Waiting for the other tab to finish and release the line…'}
-          {line === 'unavailable' && 'Could not reach the support line. Retrying…'}
-          {line === 'disconnect' && 'You released the support line for another tab.'}
-          {line === 'standby' && 'The support line is on standby in this tab.'}
+        <div className="line-status" role="status">
+          <span>
+            {line === 'claiming' && 'Checking the support line…'}
+            {line === 'waiting' && 'Waiting for the other tab to finish and release the line…'}
+            {line === 'unavailable' && 'Could not reach the support line. Retrying…'}
+            {line === 'disconnect' && 'You released the support line for another tab.'}
+            {line === 'standby' && 'The support line is on standby in this tab.'}
+          </span>
           {['standby', 'disconnect', 'unavailable'].includes(line) && (
-            <button type="button" onClick={() => setTakeover((requested) => requested + 1)}>
+            <button
+              type="button"
+              className="btn btn-default"
+              onClick={() => setTakeover((requested) => requested + 1)}
+            >
               Take over
             </button>
           )}

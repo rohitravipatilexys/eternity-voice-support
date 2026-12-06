@@ -1773,6 +1773,19 @@ a.stat {
   background: var(--page);
 }
 
+/* The phone lease sits above every dealer page. The sider is fixed to the
+   viewport edge, so this has to clear it or the message lands underneath. */
+.line-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-left: var(--nav-w);
+  padding: 10px var(--gutter);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
 .sidenav {
   position: fixed;
   inset: 0 auto 0 0;
@@ -1890,6 +1903,7 @@ a.stat {
    worth 200px was the nav. */
 @media (max-width: 1199.98px) {
   .shell { display: block; }
+  .line-status { margin-left: 0; }
 
   .sidenav {
     position: static;
