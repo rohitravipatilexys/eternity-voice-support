@@ -30,7 +30,7 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 }
 
 # --- dependencies and build ----------------------------------------------
-if (-not (Test-Path (Join-Path $root 'node_modules'))) {
+if (-not (Test-Path (Join-Path $root 'node_modules\tsx\package.json'))) {
     Write-Host '  Installing server dependencies...' -ForegroundColor Yellow
     npm --prefix $root install --no-audit --no-fund | Out-Null
 }
@@ -50,13 +50,13 @@ Get-Process cloudflared -ErrorAction SilentlyContinue | Stop-Process -Force
 # Only kill a node process that is actually serving this app, never every
 # node on the machine.
 Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -like "*$root*server\index.js*" } |
+    Where-Object { $_.CommandLine -like "*$root*server\index.*" } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 Start-Sleep -Seconds 1
 
 # --- node server ----------------------------------------------------------
-Start-Process -FilePath 'node' -ArgumentList "`"$root\server\index.js`"" `
+Start-Process -FilePath 'node' -ArgumentList "--import tsx `"$root\server\index.ts`"" `
     -WorkingDirectory $root -WindowStyle Minimized
 Start-Sleep -Seconds 3
 

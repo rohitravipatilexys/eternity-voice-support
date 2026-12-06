@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { jsonFile } from '../server/json-file.js';
+import { jsonFile } from '../server/json-file.ts';
 
 test('a missing store starts empty and a corrupt file is not overwritten', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'eternity-json-'));

@@ -17,9 +17,9 @@ test('signed callbacks record an unanswered call and link a completed recording'
     ENDPOINT_USERNAME: 'local-test-agent',
     RECORD_CALLS: 'true',
   });
-  const { verifyPlivoWebhook } = await import('../server/plivo-signature.js');
-  const { plivoRouter } = await import('../server/routes/plivo.js');
-  const { getCall } = await import('../server/store.js');
+  const { verifyPlivoWebhook } = await import('../server/plivo-signature.ts');
+  const { plivoRouter } = await import('../server/routes/plivo.ts');
+  const { getCall } = await import('../server/store.ts');
   const app = express();
   app.use(express.urlencoded({ extended: true }));
   app.use('/plivo', verifyPlivoWebhook, plivoRouter);

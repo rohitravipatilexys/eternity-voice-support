@@ -34,13 +34,13 @@ Everything else ships, and all of it is needed:
 server/      the API, the Plivo webhooks, the stores
 shared/      Call classification and CSV helpers imported by the server
 client/      the React source, plus client/dist once it is built
-scripts/     seed-demo.js
+scripts/     seed-demo.ts
 deploy/      this file, the vhost and the unit file
-package.json  package-lock.json  .env.example  README.md
+package.json  package-lock.json  tsconfig.json  .env.example  README.md
 ```
 
 `shared/` is the one that gets forgotten: it sits outside `server/` and looks
-like client code, but `server/call-list.js` imports from it, so a deploy that
+like client code, but `server/call-list.ts` imports from it, so a deploy that
 syncs only `server/` and `client/` crashes on startup.
 
 `client/dist/` is gitignored because it is a build artefact, not because it is

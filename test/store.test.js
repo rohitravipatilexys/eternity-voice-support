@@ -8,7 +8,7 @@ test('an existing history can grow past 200 calls and invalid data survives a fa
   const dir = await mkdtemp(join(tmpdir(), 'eternity-calls-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   process.env.DATA_DIR = dir;
-  const { listCalls, upsertCall } = await import('../server/store.js');
+  const { listCalls, upsertCall } = await import('../server/store.ts');
   const file = join(dir, 'calls.json');
   const old = Object.fromEntries(Array.from({ length: 200 }, (_, index) => {
     const uuid = 'old-' + index;

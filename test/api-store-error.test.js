@@ -26,9 +26,9 @@ test('a corrupt phone book returns 500, stays intact, and the server keeps answe
   process.on('unhandledRejection', onRejection);
   t.after(() => process.off('unhandledRejection', onRejection));
 
-  const { apiRouter } = await import('../server/routes/api.js');
-  const { ensureSeeded } = await import('../server/users.js');
-  const { config } = await import('../server/config.js');
+  const { apiRouter } = await import('../server/routes/api.ts');
+  const { ensureSeeded } = await import('../server/users.ts');
+  const { config } = await import('../server/config.ts');
   await ensureSeeded();
   await writeFile(config.contactsFile, 'not json');
 

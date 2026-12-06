@@ -6,7 +6,7 @@ import {
   resetPhoneLine,
   LEASE_MS,
   BUSY_LEASE_MS,
-} from '../server/phone-line.js';
+} from '../server/phone-line.ts';
 
 test('a second tab waits for explicit handoff and a busy owner keeps the line', () => {
   resetPhoneLine();

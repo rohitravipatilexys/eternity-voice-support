@@ -185,6 +185,11 @@ npm run build
 npm start
 ```
 
+Use Node 18.19 or newer. The frontend is built by Vite, and the backend
+runs TypeScript through `tsx`. During the mechanical migration,
+`npm run check:syntax` checks the converted source with semantic type
+checking disabled. Run the automated suite with `npm test`.
+
 Then open <http://localhost:8090>. The sign-in password is the one already in
 `../voice-support/config.php`.
 
@@ -306,14 +311,14 @@ Two independent feeds make up the console, exactly as in the PHP build:
    worker for its whole lifetime, and it is one less thing to keep alive
    through a tunnel.
 2. **The Plivo Browser SDK** — ringing and answering the actual audio, wrapped
-   in `client/src/lib/usePlivo.js`.
+   in `client/src/lib/usePlivo.ts`.
 
 The SDK is an event emitter that wants to be set up once and torn down once, so
 the client lives in a ref and the handlers are registered a single time. They
 talk to React through `setState` and refs rather than closing over state, which
 would otherwise go stale the moment a second call arrives.
 
-`client/src/main.jsx` deliberately does **not** use `<StrictMode>`. StrictMode
+`client/src/main.tsx` deliberately does **not** use `<StrictMode>`. StrictMode
 mounts effects twice in development; this app registers a SIP endpoint on
 mount, and doing that twice produces two registrations for one agent — Plivo
 then rings whichever it feels like.
@@ -361,7 +366,7 @@ that `aria-labelledby` points at the selected segment. Arrow keys move between
 segments; only the selected one is in the tab order, so Tab skips the control
 as a whole rather than stopping three times.
 
-`Recent` is capped at 10 rows (`RECENT_LIMIT` in `pages/Console.jsx`). Without
+`Recent` is capped at 10 rows (`RECENT_LIMIT` in `pages/Console.tsx`). Without
 a cap it would show exactly what `All` shows, since the console already renders
 every call the API returns.
 
@@ -410,7 +415,7 @@ npm run seed -- 150     # 150 of them
 npm run seed:clear      # remove ONLY the demo calls
 ```
 
-`scripts/seed-demo.js` writes believable records straight to the store: a
+`scripts/seed-demo.ts` writes believable records straight to the store: a
 weighted mix of statuses, matching hangup causes, ring and talk times that
 agree with the status (a completed call has an answer time and a duration, a
 missed one has neither), and a recording on about half the answered calls.
@@ -450,8 +455,8 @@ because the seeded rows are all numeric — only real endpoint calls trigger it.
 
 #### Pagination
 
-25 rows a page, on both tables, via `lib/usePagination.js` and
-`components/Pagination.jsx`. The control renders nothing when everything fits
+25 rows a page, on both tables, via `lib/usePagination.ts` and
+`components/Pagination.tsx`. The control renders nothing when everything fits
 on one page, so `Recent` (capped at 10) never shows it.
 
 It sits **below** the panel, not inside it, which is where antd places a
@@ -542,7 +547,7 @@ wrong is how the support number first rendered as `+91 80317 92130` instead of
 #### Incoming-call alerts
 
 A support desk keeps this tab in the background most of the day, so a ringing
-call raises two things from `lib/useCallAlert.js`:
+call raises two things from `lib/useCallAlert.ts`:
 
 - **The tab title flashes** `☎ Incoming — +91…` against the real title. It
   needs no permission, cannot be blocked or switched off, and is what an agent
@@ -642,7 +647,7 @@ controls are different shapes of problem: three items against six.
 Both tables have a search field, filtering in the browser: the pages already
 hold the whole call list from polling, so there is nothing to ask the server
 for and no reason to debounce a few hundred rows. `matchesQuery` in
-`lib/format.js` has two modes:
+`lib/format.ts` has two modes:
 
 - A query that is basically a number is compared **digit to digit** against
   both ends of the call, so `98765` finds `+91 98765 43210`. Without that the
@@ -674,7 +679,7 @@ tablet landscape it cannot stay a table. The console table only has a compact
 is where most people will actually see it on a laptop or in a split window.
 
 Expressing that in CSS alone would mean two near-identical blocks of stacking
-rules kept in sync by hand. Instead `CallsTable.jsx` watches the threshold
+rules kept in sync by hand. Instead `CallsTable.tsx` watches the threshold
 belonging to its own mode (`STACK_BELOW` at the top of that file) via
 `useMediaQuery`, and adds `.stacked` to the table wrapper. The stacking rules
 then live in `styles.css` exactly once, as plain class selectors with no media
@@ -689,7 +694,7 @@ Two notes for anyone editing them:
   scaling, so an integer `max-width` can leave a one-pixel hole where no
   breakpoint applies.
 - **The stacked table reads its headings from `data-label`** on each `<td>`,
-  set in `CallsTable.jsx`. Adding a column means adding its label too, or that
+  set in `CallsTable.tsx`. Adding a column means adding its label too, or that
   cell will stack with no heading.
 
 Verified with no horizontal overflow, nothing clipped and nothing off-screen
@@ -717,7 +722,7 @@ with the detail that matters to whoever fixes them:
   it off without legal advice — see the recording section above.
 ### Deploying
 
-`npm run build` emits `client/dist`, which `server/index.js` serves itself —
+`npm run build` emits `client/dist`, which `server/index.ts` serves itself —
 one port, no proxy, no CORS. On a real host you need a Node runtime (the PHP
 build only needs PHP), a process manager such as pm2 or a systemd unit, and a
 reverse proxy terminating TLS in front of it. Set `SESSION_SECRET` and

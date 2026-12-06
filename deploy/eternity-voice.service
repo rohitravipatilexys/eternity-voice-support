@@ -15,7 +15,7 @@ User=ubuntu
 Group=ubuntu
 WorkingDirectory=/var/www/html/eternity-voice.deploystage.com/voice-console-node
 # The app parses its own .env from this folder, so no EnvironmentFile needed.
-ExecStart=/usr/bin/node server/index.js
+ExecStart=/usr/bin/node --import tsx server/index.ts
 Restart=on-failure
 RestartSec=5s
 KillSignal=SIGTERM

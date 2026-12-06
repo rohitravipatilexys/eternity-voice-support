@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["server/**/*.ts", "shared/**/*.ts", "scripts/**/*.ts", "client/**/*.ts", "client/src/**/*.tsx"],
+  "exclude": ["node_modules", "client/node_modules", "client/dist"]
+}

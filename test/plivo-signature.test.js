@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 process.env.PLIVO_AUTH_TOKEN = 'test-token';
 process.env.PUBLIC_URL = 'https://voice.example.test';
-const { verifyPlivoWebhook } = await import('../server/plivo-signature.js');
+const { verifyPlivoWebhook } = await import('../server/plivo-signature.ts');
 
 function check(method, path, body, signedMessage, nonce, token = 'test-token') {
   const signature = signedMessage && createHmac('sha256', token)

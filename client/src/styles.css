@@ -158,7 +158,7 @@ body {
   margin: 12px 0 0;
 }
 
-/* The console's header lives in AppBar.jsx now and is styled with the rest of
+/* The console's header lives in AppBar.tsx now and is styled with the rest of
    the Ant Design shell at the foot of this file. The .topbar block that used
    to be here — a full-width bar carrying the brand, the line and a sign-out
    button — went with it; the sider carries the brand and the bar carries the
@@ -1283,7 +1283,7 @@ a.stat {
    table carries an audio player and needs ~950px, the console table has a
    compact "Play" link and fits to about 780px — so expressing this in CSS
    alone would mean two near-identical blocks kept in sync by hand. Instead
-   CallsTable.jsx watches the threshold that belongs to its own mode and adds
+   CallsTable.tsx watches the threshold that belongs to its own mode and adds
    `.stacked` to the wrapper, and the rules live here exactly once.
 
    The class is on the wrapper rather than the table because these rules also
@@ -1315,7 +1315,7 @@ a.stat {
 }
 
 /* Each cell prints the heading the hidden <thead> would have given it.
-   The attribute is set in CallsTable.jsx — a new column needs one too. */
+   The attribute is set in CallsTable.tsx — a new column needs one too. */
 .table-wrap.stacked .calls td::before {
   content: attr(data-label);
   flex: 0 0 74px;
