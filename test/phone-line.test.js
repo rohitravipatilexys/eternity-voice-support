@@ -33,3 +33,37 @@ test('a busy lease outlasts the idle lease, and sign-out frees the line', () => 
   releasePhoneLineForSession('sess');
   assert.equal(updatePhoneLine('other', 'claim', false, 1), 'active');
 });
+
+test('a heartbeat renews an idle lease and watch cannot claim an expired lease', () => {
+  resetPhoneLine();
+  assert.equal(updatePhoneLine('A', 'claim', false, 0), 'active');
+  const heartbeat = LEASE_MS - 1;
+  assert.equal(updatePhoneLine('A', 'watch', false, heartbeat), 'active');
+  assert.equal(updatePhoneLine('B', 'claim', false, LEASE_MS), 'standby');
+  assert.equal(updatePhoneLine('A', 'watch', false, heartbeat + LEASE_MS), 'standby');
+  assert.equal(updatePhoneLine('B', 'claim', false, heartbeat + LEASE_MS), 'active');
+});
+
+test('the first takeover request holds its place and stale releases leave the new owner alone', () => {
+  resetPhoneLine();
+  assert.equal(updatePhoneLine('first:tab', 'claim', false, 0), 'active');
+  assert.equal(updatePhoneLine('second:tab', 'takeover', false, 1), 'waiting');
+  assert.equal(updatePhoneLine('third:tab', 'takeover', false, 1), 'standby');
+  assert.equal(updatePhoneLine('first:tab', 'watch', false, 2), 'disconnect');
+  updatePhoneLine('first:tab', 'release', false, 3);
+  assert.equal(updatePhoneLine('third:tab', 'claim', false, 4), 'standby');
+  assert.equal(updatePhoneLine('second:tab', 'takeover', false, 5), 'active');
+  updatePhoneLine('first:tab', 'release', false, 6);
+  releasePhoneLineForSession('first');
+  assert.equal(updatePhoneLine('third:tab', 'claim', false, 7), 'standby');
+  assert.equal(updatePhoneLine('second:tab', 'watch', false, 8), 'active');
+});
+
+test('an abandoned takeover request stops reserving the line when its lease expires', () => {
+  resetPhoneLine();
+  assert.equal(updatePhoneLine('A', 'claim', false, 0), 'active');
+  assert.equal(updatePhoneLine('B', 'takeover', false, 1), 'waiting');
+  updatePhoneLine('A', 'release', false, 2);
+  assert.equal(updatePhoneLine('C', 'claim', false, LEASE_MS), 'standby');
+  assert.equal(updatePhoneLine('C', 'claim', false, LEASE_MS + 1), 'active');
+});

@@ -6,8 +6,8 @@ process.env.PLIVO_AUTH_TOKEN = 'test-token';
 process.env.PUBLIC_URL = 'https://voice.example.test';
 const { verifyPlivoWebhook } = await import('../server/plivo-signature.js');
 
-function check(method, path, body, signedMessage, nonce = 'test-nonce') {
-  const signature = signedMessage && createHmac('sha256', 'test-token')
+function check(method, path, body, signedMessage, nonce, token = 'test-token') {
+  const signature = signedMessage && createHmac('sha256', token)
     .update(signedMessage).digest('base64');
   const headers = {
     'X-Plivo-Signature-V3-Nonce': nonce,
@@ -35,4 +35,19 @@ test('checks GET and form POST signatures against the public URL and signed fiel
   assert.equal(check('POST', '/plivo/recording?uuid=abc',
     { RecordUrl: 'https://example.test/changed' }, message, 'rec-nonce'), 403);
   assert.equal(check('GET', '/plivo/answer', {}, undefined, 'missing-sig'), 403);
+});
+
+test('rejects a signature made with a different account token', () => {
+  const path = '/plivo/answer';
+  const message = 'https://voice.example.test/plivo/answer.wrong-token';
+  assert.equal(check('GET', path, {}, message, 'wrong-token', 'other-account-token'), 403);
+  assert.equal(check('GET', path, {}, message, 'wrong-token'), 200);
+});
+
+test('binds a signature to the callback path and query values', () => {
+  const nonce = 'modified-url';
+  const message = 'https://voice.example.test/plivo/recording?uuid=original.modified-url';
+  assert.equal(check('GET', '/plivo/hangup?uuid=original', {}, message, nonce), 403);
+  assert.equal(check('GET', '/plivo/recording?uuid=changed', {}, message, nonce), 403);
+  assert.equal(check('GET', '/plivo/recording?uuid=original', {}, message, nonce), 200);
 });
