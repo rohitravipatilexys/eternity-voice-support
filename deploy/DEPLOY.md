@@ -32,7 +32,7 @@ Everything else ships, and all of it is needed:
 
 ```
 server/      the API, the Plivo webhooks, the stores
-shared/      call-csv.js — the SERVER imports this; without it Node exits on boot
+shared/      Call classification and CSV helpers imported by the server
 client/      the React source, plus client/dist once it is built
 scripts/     seed-demo.js
 deploy/      this file, the vhost and the unit file

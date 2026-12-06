@@ -1,78 +1,23 @@
-/**
- * Call store — a JSON file, same shape as the PHP build's data/calls.json.
- *
- * The PHP version uses flock() because Apache hands each request to its own
- * process. Node serves everything from one process, so the race is between
- * interleaved async handlers rather than between processes. A promise chain
- * serialises them; writing to a temp file and renaming means a crash halfway
- * through leaves the old file intact instead of a truncated one.
- *
- * Still deliberately boring, and still only fine for demo volumes. Real
- * traffic belongs in SQLite or MySQL.
- */
-import fs from 'node:fs';
-import fsp from 'node:fs/promises';
-import path from 'node:path';
+/** Call records keyed by Plivo's CallUUID. */
 import { config } from './config.js';
+import { jsonFile } from './json-file.js';
 
-/** Tail of the promise chain — every mutation queues behind the last one. */
-let queue = Promise.resolve();
-
-function ensureDir() {
-  const dir = path.dirname(config.dataFile);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-}
-
-async function readAll() {
-  try {
-    const raw = await fsp.readFile(config.dataFile, 'utf8');
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error('Call store must contain an object keyed by call ID');
-    }
-    return parsed;
-  } catch (error) {
-    if (error.code === 'ENOENT') return {};
-    throw error;
-  }
-}
-
-async function writeAll(calls) {
-  ensureDir();
-  const tmp = `${config.dataFile}.${process.pid}.tmp`;
-  await fsp.writeFile(tmp, JSON.stringify(calls, null, 2), 'utf8');
-  await fsp.rename(tmp, config.dataFile);
-}
-
-/** Read-modify-write, serialised. `mutator` gets the object and returns it. */
-function mutate(mutator) {
-  const next = queue.then(async () => {
-    const calls = await readAll();
-    const updated = (await mutator(calls)) || calls;
-
-    await writeAll(updated);
-    return updated;
-  });
-  // keep the chain alive even if one mutation throws
-  queue = next.catch(() => {});
-  return next;
-}
+const store = jsonFile(() => config.dataFile);
 
 export function now() {
   return new Date().toISOString();
 }
 
 export async function getCalls() {
-  return readAll();
+  return store.read();
 }
 
 export async function getCall(uuid) {
   if (!uuid) return null;
-  const calls = await readAll();
+  const calls = await store.read();
   return calls[uuid] || null;
 }
 
-/** Create or update one record, keyed by Plivo's CallUUID. */
 /**
  * Update a call that already exists, and do nothing at all otherwise.
  *
@@ -91,7 +36,7 @@ export async function patchCall(uuid, patch) {
   if (!uuid) return false;
 
   let applied = false;
-  await mutate((calls) => {
+  await store.mutate((calls) => {
     if (!calls[uuid]) return calls;
     calls[uuid] = { ...calls[uuid], ...patch, updatedAt: now() };
     applied = true;
@@ -100,9 +45,10 @@ export async function patchCall(uuid, patch) {
   return applied;
 }
 
+/** Create or update one record, keyed by Plivo's CallUUID. */
 export async function upsertCall(uuid, patch) {
   if (!uuid) return;
-  await mutate((calls) => {
+  await store.mutate((calls) => {
     const existing = calls[uuid] || {
       uuid,
       from: null,
@@ -128,7 +74,7 @@ export async function upsertCall(uuid, patch) {
  * refresh does not re-download history that has not changed.
  */
 export async function listCalls(limit = Infinity, since = '') {
-  const calls = await readAll();
+  const calls = await store.read();
   const cutoff = String(since || '');
   return Object.values(calls)
     .filter((call) => {
@@ -140,5 +86,5 @@ export async function listCalls(limit = Infinity, since = '') {
 }
 
 export async function countCalls() {
-  return Object.keys(await readAll()).length;
+  return Object.keys(await store.read()).length;
 }

@@ -9,11 +9,6 @@
  *
  * The file is resolved per call rather than captured once, so config can be
  * pointed somewhere else in a test without rebuilding the store.
- *
- * store.js predates this and still carries its own copy of the same three
- * functions. Folding it in here is a tidy-up worth doing, but not in the same
- * change as a new feature: the call store is written by live webhook traffic,
- * and a mistake there loses call history.
  */
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';

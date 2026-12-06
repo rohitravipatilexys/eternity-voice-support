@@ -1,3 +1,5 @@
+import { isOutbound, outcomeOf as callOutcome, recordingStateOf as callRecordingState } from '../../../shared/call-state.js';
+
 /** Display helpers, ported from the PHP build's app.js / calls.js. */
 
 import { COUNTRIES } from './countries.js';
@@ -405,9 +407,7 @@ export function fmtIstShort(iso) {
 }
 
 /** True when this call went out from the console rather than coming in. */
-export function isOutbound(call) {
-  return String(call.direction || 'inbound').toLowerCase().startsWith('out');
-}
+export { isOutbound };
 
 /**
  * The other party.
@@ -422,55 +422,24 @@ export function otherParty(call) {
   return isOutbound(call) ? call.to : call.from;
 }
 
-/**
- * What happened, as the reference words it.
- *
- * `status` carries Plivo's own dial status for an outbound call — completed,
- * no-answer, busy, failed, cancel — so the outcome is read from that first
- * and only falls back to whether the call was ever answered.
- *
- * The same status means different things in each direction: a call nobody
- * picked up is "Missed" when it was coming to us and "Attempted: no answer"
- * when we were the ones ringing. Collapsing the two would hide the only
- * figure a support desk is judged on.
- */
+const OUTCOME_TONES = {
+  Ringing: 'warn',
+  'In progress': 'info',
+  Rejected: 'warn',
+  Answered: 'ok',
+  'Attempted: busy': 'warn',
+  'Attempted: no answer': 'warn',
+  'Attempted: cancelled': 'warn',
+};
+
 export function outcomeOf(call) {
-  const status = String(call.status || '').toLowerCase();
-  const out = isOutbound(call);
-
-  if (status === 'ringing') return { label: 'Ringing', tone: 'warn' };
-  if (status === 'in-progress') return { label: 'In progress', tone: 'info' };
-  if (status === 'rejected') return { label: 'Rejected', tone: 'warn' };
-  if (status === 'completed' || call.answeredAt) return { label: 'Answered', tone: 'ok' };
-
-  if (status === 'busy') return out ? { label: 'Attempted: busy', tone: 'warn' } : { label: 'Missed (busy)', tone: 'bad' };
-  if (status === 'no-answer') return out ? { label: 'Attempted: no answer', tone: 'warn' } : { label: 'Missed', tone: 'bad' };
-  if (status === 'cancel' || status === 'cancelled') return { label: 'Attempted: cancelled', tone: 'warn' };
-  if (status === 'failed') return { label: 'Attempted: failed', tone: 'bad' };
-
-  return out ? { label: 'Attempted: failed', tone: 'bad' } : { label: 'Missed', tone: 'bad' };
+  const label = callOutcome(call);
+  return { label, tone: OUTCOME_TONES[label] || 'bad' };
 }
 
-/** A recording is overdue once Plivo has had a day to hand it over. */
-const RECORDING_OVERDUE_MS = 24 * 60 * 60 * 1000;
+const RECORDING_TONES = { Saved: 'ok', 'No audio': 'grey', 'In call': 'grey' };
 
-/**
- * Where the recording has got to.
- *
- * "Pending, overdue" is the one that earns its place. A recording arrives a
- * few seconds after the call, so one that is still missing a day later is not
- * slow — something went wrong, usually a callback that never reached this
- * server. The old column said "processing…" forever, which was a lie that got
- * more wrong with every hour.
- */
 export function recordingStateOf(call, now = Date.now()) {
-  if (call.recordingUrl) return { label: 'Saved', tone: 'ok' };
-  if (!call.answeredAt) return { label: 'No audio', tone: 'grey' };
-  if (!call.endedAt) return { label: 'In call', tone: 'grey' };
-
-  const ended = new Date(call.endedAt).getTime();
-  if (Number.isFinite(ended) && now - ended > RECORDING_OVERDUE_MS) {
-    return { label: 'Pending, overdue', tone: 'warn' };
-  }
-  return { label: 'Pending', tone: 'warn' };
+  const label = callRecordingState(call, now);
+  return { label, tone: RECORDING_TONES[label] || 'warn' };
 }

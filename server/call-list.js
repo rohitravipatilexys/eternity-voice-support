@@ -1,16 +1,7 @@
-/**
- * Turning stored calls into the rows a CSV wants.
- *
- * The browser does this with the helpers in client/src/lib/format.js. The
- * server cannot import those — they are bundled client code — so the few
- * pure functions it needs are here, and they are deliberately short enough to
- * read against their counterparts. The column list and the escaping ARE
- * shared, in shared/call-csv.js, because those are the parts where a quiet
- * disagreement would actually hurt.
- */
+/** Format stored calls for CSV exports and name their recording files. */
+import { isOutbound, outcomeOf, recordingStateOf } from '../shared/call-state.js';
 import { config } from './config.js';
-import { listContacts } from './contacts.js';
-import { matchKey } from './contacts.js';
+import { listContacts, matchKey } from './contacts.js';
 import { CALL_COLUMNS, callRow, toCsv } from '../shared/call-csv.js';
 import { recordingExtension } from './recordings.js';
 
@@ -29,10 +20,6 @@ export function fmtIst(iso) {
     ...zone,
   });
   return `${date}, ${time}`;
-}
-
-export function isOutbound(call) {
-  return String(call.direction || 'inbound').toLowerCase().startsWith('out');
 }
 
 /** On an inbound call the console is the "to", so the person is the "from". */
@@ -83,33 +70,6 @@ export function fmtDuration(seconds) {
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-/** Plivo's dial status first; whether it was answered second. */
-export function outcomeOf(call) {
-  const status = String(call.status || '').toLowerCase();
-  const out = isOutbound(call);
-
-  if (status === 'ringing') return 'Ringing';
-  if (status === 'in-progress') return 'In progress';
-  if (status === 'rejected') return 'Rejected';
-  if (status === 'completed' || call.answeredAt) return 'Answered';
-  if (status === 'busy') return out ? 'Attempted: busy' : 'Missed (busy)';
-  if (status === 'no-answer') return out ? 'Attempted: no answer' : 'Missed';
-  if (status === 'cancel' || status === 'cancelled') return 'Attempted: cancelled';
-  if (status === 'failed') return 'Attempted: failed';
-  return out ? 'Attempted: failed' : 'Missed';
-}
-
-const RECORDING_OVERDUE_MS = 24 * 60 * 60 * 1000;
-
-export function recordingStateOf(call, now = Date.now()) {
-  if (call.recordingUrl) return 'Saved';
-  if (!call.answeredAt) return 'No audio';
-  if (!call.endedAt) return 'In call';
-  const ended = new Date(call.endedAt).getTime();
-  if (Number.isFinite(ended) && now - ended > RECORDING_OVERDUE_MS) return 'Pending, overdue';
-  return 'Pending';
 }
 
 /** The name a recording is given inside an archive. */
