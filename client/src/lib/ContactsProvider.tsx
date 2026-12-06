@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api.ts';
-import { matchKey } from './format.ts';
+import { matchKey } from '../../../shared/phone-number.ts';
 
 /**
  * The phone book, loaded once for the whole signed-in app.

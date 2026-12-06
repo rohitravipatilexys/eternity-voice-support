@@ -2,6 +2,7 @@ import { isOutbound, outcomeOf as callOutcome, recordingStateOf as callRecording
 
 /** Display helpers, ported from the PHP build's app.js / calls.js. */
 
+import { toE164 } from '../../../shared/phone-number.ts';
 import { COUNTRIES } from './countries.ts';
 
 /**
@@ -17,36 +18,9 @@ function sipUser(value) {
 }
 
 /**
- * Promote whatever was typed or reported to E.164.
- *
- * Deliberately the same rule as normaliseSipTarget on the server, so what the
- * console shows is what Plivo will actually be asked to dial. A bare national
- * number gains the configured country code; anything already carrying one is
- * left as it is.
- *
- * Note the ambiguity this inherits: with countryCode "+91", a ten-digit mobile
- * that happens to begin 91 reads as already-prefixed. That is the server's
- * behaviour too, and the two must not disagree.
- */
-export function toE164(value, countryCode = '') {
-  const raw = String(value ?? '').trim();
-  if (raw === '') return '';
-
-  if (raw.startsWith('+')) return `+${raw.slice(1).replace(/[^0-9]/g, '')}`;
-
-  const digits = raw.replace(/[^0-9]/g, '');
-  if (digits === '') return '';
-
-  const cc = String(countryCode || '').replace(/[^0-9]/g, '');
-  if (cc === '') return `+${digits}`;
-  if (digits.startsWith(cc) && digits.length > cc.length) return `+${digits}`;
-  return `+${cc}${digits.replace(/^0+/, '')}`;
-}
-
-/**
  * What the dial pad actually hands to Plivo.
  *
- * Unlike toE164 above — which formats numbers that have already happened and
+ * Unlike toE164 — which formats numbers that have already happened and
  * so has to guess — this resolves a number the agent is typing next to a
  * country picker, where there is nothing to guess: the field means the
  * national number for the country on show, so the code is always prepended.
@@ -309,25 +283,6 @@ export function countBuckets(calls) {
 }
 
 /* ------------------------------------------------------------ contacts */
-
-/**
- * The key two numbers are considered "the same" by.
- *
- * An identical copy of matchKey in server/contacts.ts — the server rejects
- * duplicates with it, this matches callers with it, and they must agree or a
- * number the server calls a duplicate would show no name here.
- *
- * The last ten digits, because one person reaches the console written several
- * ways: +919876543210 from the carrier, 09876543210 typed by an agent,
- * 9876543210 pasted from a spreadsheet. Matching whole E.164 strings would
- * file those as three people and name only one of them. It can collide in
- * principle, across countries; the cost is a wrong name beside a call, never a
- * wrong number dialled. Nothing dials from this.
- */
-export function matchKey(value) {
-  const digits = String(value ?? '').replace(/[^0-9]/g, '');
-  return digits.length > 10 ? digits.slice(-10) : digits;
-}
 
 /**
  * Take an E.164 number back apart into its calling code and the rest.

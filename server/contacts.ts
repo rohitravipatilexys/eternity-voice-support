@@ -9,6 +9,7 @@
  * call traffic and let one bad write take both down.
  */
 import crypto from 'node:crypto';
+import { matchKey, toE164 } from '../shared/phone-number.ts';
 import { config } from './config.ts';
 import type { Contact } from '../shared/contracts.ts';
 import { jsonFile } from './json-file.ts';
@@ -19,53 +20,9 @@ const LIMITS = { name: 80, company: 80, notes: 500 };
 
 /* --------------------------------------------------------- the number */
 
-/**
- * Promote a number to E.164.
- *
- * The same rule as the client's toE164 and the dialler's normaliseSipTarget,
- * because a contact saved here is dialled by those. If they disagreed, a number
- * would display one way and ring another.
- *
- * The client resolves the number against its own country picker before sending
- * it, so this is normally a no-op. It runs anyway: the API is reachable without
- * the client, and "what gets stored" should not depend on who called.
- */
-export function normaliseNumber(value, countryCode = config.countryCode) {
-  const raw = String(value ?? '').trim();
-  if (raw === '') return '';
-
-  if (raw.startsWith('+')) {
-    const digits = raw.slice(1).replace(/[^0-9]/g, '');
-    return digits === '' ? '' : `+${digits}`;
-  }
-
-  const digits = raw.replace(/[^0-9]/g, '');
-  if (digits === '') return '';
-
-  const cc = String(countryCode || '').replace(/[^0-9]/g, '');
-  if (cc === '') return `+${digits}`;
-  if (digits.startsWith(cc) && digits.length > cc.length) return `+${digits}`;
-  return `+${cc}${digits.replace(/^0+/, '')}`;
-}
-
-/**
- * The key two numbers are considered "the same" by.
- *
- * The last ten digits, because the same person reaches the console written
- * several ways: +919876543210 from the carrier, 09876543210 typed by an agent,
- * 9876543210 pasted from a spreadsheet. Matching on the full E.164 string would
- * file those as three different people and show a name for only one of them.
- *
- * It can collide in principle — two numbers in different countries sharing
- * their last ten digits — and the cost if it ever does is a wrong name beside a
- * call, never a wrong number dialled. Nothing dials from this key.
- *
- * The client has an identical copy in format.ts. They must stay in step: the
- * server rejects duplicates with it and the client matches callers with it.
- */
-export function matchKey(value) {
-  const digits = String(value ?? '').replace(/[^0-9]/g, '');
-  return digits.length > 10 ? digits.slice(-10) : digits;
+/** Normalize contact input, including requests that bypass the browser picker. */
+export function normaliseNumber(value: unknown, countryCode = config.countryCode) {
+  return toE164(value, countryCode);
 }
 
 /* ---------------------------------------------------------- validation */

@@ -2,6 +2,7 @@
  * Plivo XML helpers — a direct port of the PHP build's vs_e(),
  * vs_normalise_sip_target() and vs_record_xml().
  */
+import { toE164 } from '../shared/phone-number.ts';
 import { config, baseUrl } from './config.ts';
 
 /** Escape for use inside an XML attribute or text node. */
@@ -60,26 +61,7 @@ export function normaliseSipTarget(raw) {
 
   // Digits (with an optional +) are a phone number.
   if (/^\+?[0-9][0-9\s-]{4,}$/.test(value)) {
-    let digits = value.replace(/[^0-9+]/g, '');
-    if (digits === '') return null;
-
-    // Plivo needs E.164. A bare national number (an Indian mobile typed as
-    // 8555008340) fails instantly with no useful error, so promote it using
-    // the configured country code.
-    if (!digits.startsWith('+')) {
-      const cc = String(config.countryCode || '').trim();
-      if (cc !== '') {
-        const ccDigits = cc.replace(/^\+/, '');
-        if (digits.startsWith(ccDigits) && digits.length > ccDigits.length) {
-          digits = `+${digits}`;
-        } else {
-          digits = `+${ccDigits}${digits.replace(/^0+/, '')}`;
-        }
-      } else {
-        digits = `+${digits}`;
-      }
-    }
-    return { type: 'number', value: digits };
+    return { type: 'number', value: toE164(value, config.countryCode) };
   }
 
   // Otherwise treat it as a bare endpoint username.

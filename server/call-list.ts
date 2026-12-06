@@ -1,7 +1,8 @@
 /** Format stored calls for CSV exports and name their recording files. */
 import { isOutbound, outcomeOf, recordingStateOf } from '../shared/call-state.ts';
 import { config } from './config.ts';
-import { listContacts, matchKey } from './contacts.ts';
+import { matchKey, toE164 } from '../shared/phone-number.ts';
+import { listContacts } from './contacts.ts';
 import { CALL_COLUMNS, callRow, toCsv } from '../shared/call-csv.ts';
 import { recordingExtension } from './recordings.ts';
 
@@ -27,19 +28,6 @@ export function otherParty(call) {
   return isOutbound(call) ? call.to : call.from;
 }
 
-function toE164(value) {
-  const raw = String(value ?? '').trim();
-  if (raw === '') return '';
-  if (raw.startsWith('+')) return `+${raw.slice(1).replace(/[^0-9]/g, '')}`;
-
-  const digits = raw.replace(/[^0-9]/g, '');
-  if (digits === '') return '';
-  const cc = String(config.countryCode || '').replace(/[^0-9]/g, '');
-  if (cc === '') return `+${digits}`;
-  if (digits.startsWith(cc) && digits.length > cc.length) return `+${digits}`;
-  return `+${cc}${digits.replace(/^0+/, '')}`;
-}
-
 /** The user part of a SIP URI is the caller's number; the rest is a label. */
 export function fmtNumber(value) {
   if (!value) return '';
@@ -50,10 +38,10 @@ export function fmtNumber(value) {
   if (stripped.includes('@')) {
     const user = stripped.split('@')[0].trim();
     if (user === '') return '';
-    return /^\+?[0-9]+$/.test(user) ? toE164(user) : 'Browser endpoint';
+    return /^\+?[0-9]+$/.test(user) ? toE164(user, config.countryCode) : 'Browser endpoint';
   }
 
-  if (/^\+?[0-9][0-9\s()-]*$/.test(s)) return toE164(s);
+  if (/^\+?[0-9][0-9\s()-]*$/.test(s)) return toE164(s, config.countryCode);
   return s;
 }
 

@@ -7,6 +7,7 @@ import RecordingBar from '../components/RecordingBar.tsx';
 import { useCalls } from '../lib/useCalls.ts';
 import { usePagination } from '../lib/usePagination.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
+import { ADMIN_CALL_COLUMNS } from '../../../shared/call-csv.ts';
 import { downloadCsv } from '../lib/csv.ts';
 import {
   callDuration,
@@ -60,17 +61,6 @@ export default function AdminCallsPage({ creds, onSignOut }) {
    * quietly give you twenty rows when you asked for the lot.
    */
   function download() {
-    const header = [
-      'Call ID',
-      'Date and time (IST)',
-      'Direction',
-      'Contact',
-      'Number',
-      'Outcome',
-      'Duration',
-      'Recording',
-    ];
-
     const body = rows.map((call) => {
       const party = otherParty(call);
       const contact = lookup(party);
@@ -87,7 +77,7 @@ export default function AdminCallsPage({ creds, onSignOut }) {
     });
 
     const stamp = new Date().toISOString().slice(0, 10);
-    downloadCsv(`eternity-calls-${stamp}.csv`, [header, ...body]);
+    downloadCsv(`eternity-calls-${stamp}.csv`, [ADMIN_CALL_COLUMNS, ...body]);
   }
 
   return (
