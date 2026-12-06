@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import NumberField, { countryFor } from './NumberField.tsx';
+import NumberField from './NumberField.tsx';
 import Keypad from './Keypad.tsx';
 import { useDialog } from '../lib/useDialog.ts';
 import { useContactsContext } from '../lib/ContactsProvider.tsx';
 import { matchesContact } from '../lib/contact-search.ts';
-import { dialTarget, fmtNumberSpaced } from '../lib/phone-format.ts';
-import { defaultCountry } from '../lib/countries.ts';
+import { fmtNumberSpaced } from '../lib/phone-format.ts';
+import { useDialEntry } from '../lib/useDialEntry.ts';
 
 /** How many contacts the picker lists before it asks you to narrow it down. */
 const PICK_LIMIT = 50;
@@ -35,11 +35,9 @@ export default function DialLauncher({
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('contacts');
-  const [target, setTarget] = useState('');
   const [pickQuery, setPickQuery] = useState('');
-  /* The configured code decides where the picker starts; the master falls back
-     to India when the server has nothing usable to offer. */
-  const [iso, setIso] = useState(() => defaultCountry(countryCode).iso2);
+  const { target, setTarget, setIso, country, resolved, typedDigits, press, reset } =
+    useDialEntry(countryCode);
 
   const { contacts } = useContactsContext();
 
@@ -71,13 +69,12 @@ export default function DialLauncher({
       // one Enter away from dialling something nobody asked for — a stale
       // country most of all, since it changes the number without looking
       // like it did.
-      setTarget('');
+      reset();
       setPickQuery('');
-      setIso(defaultCountry(countryCode).iso2);
       setOpen(true);
       if (onClearHint) onClearHint();
     },
-    [onClearHint, countryCode],
+    [onClearHint, reset],
   );
 
   /**
@@ -117,15 +114,6 @@ export default function DialLauncher({
 
   const isDial = tab === 'dial';
   const isPick = tab === 'contacts';
-
-  const country = countryFor(iso, countryCode);
-  const typed = target.trim();
-  const typedDigits = typed.replace(/[^0-9]/g, '');
-
-  /* Resolved here rather than left to the server, because the server only
-     knows its own configured country code — picking Singapore and sending bare
-     digits would have been promoted with +91 and rung the wrong country. */
-  const resolved = dialTarget(target, country.dial);
 
   const matches = useMemo(
     () => (pickQuery.trim() === '' ? contacts : contacts.filter((c) => matchesContact(c, pickQuery))),
@@ -292,11 +280,7 @@ export default function DialLauncher({
                       inputRef={inputRef}
                       labelBase="Number to call"
                     />
-                    <Keypad
-                      onPress={(key) => setTarget((typedSoFar) => typedSoFar + key)}
-                      disabled={dialing}
-                      label="Dial pad"
-                    />
+                    <Keypad onPress={press} disabled={dialing} label="Dial pad" />
                     <button type="submit" className="btn btn-call btn-lg" disabled={dialing}>
                       {dialing ? 'Calling…' : 'Call'}
                     </button>

@@ -1,0 +1,60 @@
+/* ----------------------------------------------------------- call button */
+
+.fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--plum);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(5, 145, 255, .35);
+  transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+  z-index: 900;
+}
+
+.fab:hover {
+  background: var(--plum-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(5, 145, 255, .42);
+}
+
+.fab:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+.fab[disabled] { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+
+@media (max-width: 640px) {
+  .fab { right: 16px; bottom: 16px; width: 52px; height: 52px; }
+}
+
+/* ---------------------------------------------------------------- touch */
+
+@media (pointer: coarse) {
+  .chip,
+  .btn-add,
+  .btn-plain,
+  .modal-x,
+  .modal-tab,
+  .btn { min-height: 44px; }
+
+  .seg-item { min-height: 40px; padding-left: 16px; padding-right: 16px; }
+  .search-input { font-size: 16px; padding-top: 10px; padding-bottom: 10px; }
+  .search-clear { min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+  .modal-x { display: inline-flex; align-items: center; justify-content: center; }
+  .nav-item { min-height: 44px; }
+  .panel-link { display: inline-block; padding-top: 6px; padding-bottom: 6px; }
+  .btn-link { min-height: 36px; }
+  .player-btn { width: 40px; height: 40px; }
+  .pager-item { min-width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.stat, .stat-go, .fab, .line-caret, .nav-item, .pad-key, .diag-btn { transition: none; }
+  a.stat:hover { transform: none; }
+  .stat-go { opacity: 1; }
+  .radar-ring { animation: none; opacity: .4; }
+}

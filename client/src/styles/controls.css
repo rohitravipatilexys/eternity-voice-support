@@ -1,0 +1,337 @@
+/* ------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .02);
+  white-space: nowrap;
+}
+
+.btn:focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+.btn-lg { height: 44px; font-size: 16px; border-radius: var(--radius); }
+.call-actions .btn-lg { flex: 1; }
+
+.btn-primary {
+  background: var(--plum);
+  color: #fff;
+  box-shadow: 0 2px 0 rgba(5, 145, 255, .1);
+}
+
+.btn-primary:hover:not(:disabled) { background: var(--plum-hover); }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+.btn-default {
+  background: #fff;
+  border-color: var(--border);
+  color: rgba(0, 0, 0, .88);
+}
+
+.btn-default:hover:not(:disabled) { border-color: var(--plum); color: var(--plum); }
+
+.btn-default.on,
+.btn-default.on:hover {
+  background: #fff;
+  border-color: var(--plum);
+  color: var(--plum);
+}
+
+.btn-call { background: var(--green); color: #fff; }
+.btn-call:hover:not(:disabled) { background: #73d13d; }
+.btn-call:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+.btn-answer { background: var(--green); color: #fff; }
+.btn-answer:hover { background: #73d13d; }
+.btn-reject,
+.btn-danger { background: var(--red); color: #fff; }
+.btn-reject:hover,
+.btn-danger:hover { background: #ff7875; }
+
+.btn-green {
+  display: inline-flex;
+  align-items: center;
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+  text-decoration: none;
+}
+
+.btn-green:hover { border-color: #73d13d; background: #73d13d; color: #fff; }
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--plum);
+  color: #fff;
+  padding: 0 15px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  box-shadow: 0 2px 0 rgba(5, 145, 255, .1);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-add:hover { background: var(--plum-hover); }
+.btn-add:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+
+.btn-plain {
+  height: 32px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: rgba(0, 0, 0, .88);
+  border-radius: var(--radius-sm);
+  padding: 0 15px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .02);
+  cursor: pointer;
+}
+
+.btn-plain:hover:not(:disabled) { color: var(--plum); border-color: var(--plum); }
+.btn-plain:disabled { opacity: .6; cursor: default; }
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--plum);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-link:hover { color: var(--plum-hover); background: var(--plum-wash); }
+.btn-link:focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+
+.row-actions,
+.row-confirm { display: inline-flex; align-items: center; gap: 6px; }
+.row-confirm-text { font-size: 13px; color: var(--red); font-weight: 600; }
+
+.row-btn {
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+  color: rgba(0, 0, 0, .88);
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.row-btn:hover { color: var(--plum); border-color: var(--plum); }
+.row-btn:disabled { opacity: .45; cursor: not-allowed; }
+.row-btn:focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+.row-btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+.row-btn-danger:hover { background: #ff7875; border-color: #ff7875; color: #fff; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) { color: var(--plum); border-color: var(--plum); }
+.icon-btn:focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+.icon-btn:disabled { opacity: .45; cursor: not-allowed; }
+.icon-btn-call { color: var(--green-text); border-color: #b7eb8f; }
+.icon-btn-call:hover:not(:disabled) { color: #fff; background: var(--green); border-color: var(--green); }
+.icon-btn-danger:hover:not(:disabled) { color: #fff; background: var(--red); border-color: var(--red); }
+
+/* -------------------------------------------------------------- fields */
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.field-note { font-size: 12px; line-height: 1.55; margin: 10px 0 0; }
+
+.field-optional {
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.text-field {
+  width: 100%;
+  padding: 4px 11px;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  color: rgba(0, 0, 0, .88);
+  background: #fff;
+}
+
+.text-field:focus {
+  outline: 0;
+  border-color: var(--plum);
+  box-shadow: 0 0 0 2px rgba(5, 145, 255, .1);
+}
+
+.text-area { resize: vertical; min-height: 64px; line-height: 1.5; }
+
+.form-errors {
+  margin-top: 16px;
+  padding: 9px 16px;
+  border-radius: var(--radius);
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+}
+
+.form-errors p { margin: 0; font-size: 14px; color: rgba(0, 0, 0, .88); }
+.form-errors p + p { margin-top: 4px; }
+
+.dial-field {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.dial-field input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  color: rgba(0, 0, 0, .88);
+  background: #fff;
+}
+
+.dial-field input:focus {
+  outline: 0;
+  border-color: var(--plum);
+  box-shadow: 0 0 0 2px rgba(5, 145, 255, .1);
+}
+
+/* The select stays focusable. The label is the closed state ("+91");
+   the option text is what the open list shows. */
+.dial-cc {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+}
+
+.dial-cc-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dial-cc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 8px;
+  border-right: 1px solid var(--border);
+  color: rgba(0, 0, 0, .88);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dial-cc-select:focus-visible + .dial-cc-label {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+  border-radius: 4px;
+  color: var(--plum);
+}
+
+.dial-field-lg {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.dial-field-lg:focus-within {
+  border-color: var(--plum);
+  box-shadow: 0 0 0 2px rgba(5, 145, 255, .1);
+}
+
+.dial-field-lg .dial-cc { position: static; transform: none; flex: none; }
+
+.dial-field-lg .dial-cc-label {
+  font-size: 18px;
+  padding-right: 0;
+  border-right: 0;
+  color: var(--muted);
+}
+
+.dial-field-lg input {
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 26px;
+  text-align: center;
+  letter-spacing: .5px;
+}
+
+.dial-field-lg input:focus { box-shadow: none; border: 0; }
+
+.dial-preview { color: var(--navy); font-weight: 600; }
+.dial-hint { padding: 0 18px 16px; margin: 0; min-height: 18px; }
+.dial-hint.err { color: var(--red-text); }
+.dial-stack { display: flex; flex-direction: column; gap: 16px; }
+

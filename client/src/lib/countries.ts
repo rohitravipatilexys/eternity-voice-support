@@ -263,3 +263,8 @@ export function countryByDial(dial) {
 export function defaultCountry(configuredDial) {
   return countryByDial(configuredDial) || countryByIso(FALLBACK_ISO);
 }
+
+/** The country on show: the picker's choice, else the server's configured one. */
+export function countryFor(iso, fallbackDial = '') {
+  return COUNTRIES.find((c) => c.iso2 === iso) || defaultCountry(fallbackDial);
+}

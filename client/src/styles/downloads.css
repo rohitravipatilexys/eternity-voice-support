@@ -1,0 +1,87 @@
+/* ------------------------------------------------------------ downloads */
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid #ffe58f;
+  border-radius: var(--radius-sm);
+  background: #fffbe6;
+  color: rgba(0, 0, 0, .88);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.alert-red { background: #fff2f0; border-color: #ffccc7; }
+.alert-icon { flex: none; margin-top: 3px; color: var(--orange); }
+.alert-icon-red { color: var(--red); }
+
+.dl-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dl-sub { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.dl-note { font-size: 14px; }
+
+.dl-range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dl-date { display: flex; align-items: center; gap: 8px; flex: 0 1 220px; min-width: 190px; }
+.dl-date .field-label { flex: none; margin-bottom: 0; }
+.dl-date .text-field { flex: 1; min-width: 0; }
+
+.dl-csv {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* An anchor has no disabled attribute. */
+.dl-csv.is-disabled { opacity: .5; pointer-events: none; }
+
+.dl-bar { align-items: center; gap: 16px; }
+.dl-grow { flex: 1; min-width: 0; }
+.dl-grow b { font-size: 14px; }
+.dl-grow .dl-sub { margin: 2px 0 0; }
+.dl-heading { margin: 4px 0 -4px; font-size: 16px; font-weight: 700; }
+.dl-facts { margin: 0; }
+
+.dl-facts dt {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(0, 0, 0, .88);
+}
+
+.dl-facts dd {
+  margin: 4px 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.dl-facts dd:last-child { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  .dl-body { padding: 16px var(--gutter) 20px; }
+  .dl-date { flex: 1 1 140px; }
+  .dl-csv { width: 100%; justify-content: center; }
+  .dl-bar { flex-wrap: wrap; }
+}
+
+@media (max-width: 400px) {
+  .dl-date { flex-basis: 100%; }
+  .dl-date .field-label { width: 4ch; }
+  .dl-grow { flex-basis: 100%; }
+}
+

@@ -1,8 +1,7 @@
-import { useCallback, useState } from 'react';
-import NumberField, { countryFor } from './NumberField.tsx';
+import NumberField from './NumberField.tsx';
 import Keypad from './Keypad.tsx';
-import { dialTarget, fmtNumberSpaced } from '../lib/phone-format.ts';
-import { defaultCountry } from '../lib/countries.ts';
+import { fmtNumberSpaced } from '../lib/phone-format.ts';
+import { useDialEntry } from '../lib/useDialEntry.ts';
 
 /**
  * The dashboard's Dial card, as the reference lays it out: a number display,
@@ -14,10 +13,8 @@ import { defaultCountry } from '../lib/countries.ts';
  * live — but an agent on the console should not have to open anything to
  * make a call.
  *
- * The field, the picker and dialTarget are the same ones the dialog uses, so
- * a number typed here resolves to exactly what the dialog would have sent.
- * Two dial paths that disagreed about what bare digits mean would be a bug
- * nobody finds until a call lands in the wrong country.
+ * The typed number is useDialEntry, the same state the dialog uses, so a
+ * number typed here resolves to exactly what the dialog would have sent.
  */
 export default function DialCard({
   countryCode = '',
@@ -27,17 +24,12 @@ export default function DialCard({
   onDial,
   onClearHint,
 }) {
-  const [target, setTarget] = useState('');
-  const [iso, setIso] = useState(() => defaultCountry(countryCode).iso2);
+  const { target, setTarget, setIso, country, resolved, typedDigits, press } = useDialEntry(countryCode);
 
-  const country = countryFor(iso, countryCode);
-  const resolved = dialTarget(target, country.dial);
-  const typedDigits = String(target).replace(/[^0-9]/g, '');
-
-  const press = useCallback((key) => {
+  function pressKey(key) {
     if (onClearHint) onClearHint();
-    setTarget((typedSoFar) => typedSoFar + key);
-  }, [onClearHint]);
+    press(key);
+  }
 
   function submit(event) {
     event.preventDefault();
@@ -69,7 +61,7 @@ export default function DialCard({
           labelBase="Number to call"
         />
 
-        <Keypad onPress={press} disabled={blocked || dialing} label="Dial pad" />
+        <Keypad onPress={pressKey} disabled={blocked || dialing} label="Dial pad" />
 
         <button type="submit" className="btn btn-call btn-lg" disabled={blocked || dialing}>
           {dialing ? 'Calling…' : 'Call'}

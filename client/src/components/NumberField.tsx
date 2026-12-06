@@ -1,9 +1,6 @@
-import { COUNTRIES, defaultCountry } from '../lib/countries.ts';
+import { COUNTRIES } from '../lib/countries.ts';
 
-/** The country on show: the picker's choice, else the server's configured one. */
-export function countryFor(iso, fallbackDial = '') {
-  return COUNTRIES.find((c) => c.iso2 === iso) || defaultCountry(fallbackDial);
-}
+export { countryFor } from '../lib/countries.ts';
 
 /**
  * A phone number input with a country-code picker in front of it.
