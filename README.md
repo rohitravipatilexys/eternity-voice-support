@@ -268,11 +268,11 @@ Two settings have no PHP equivalent:
 - `PORT` — defaults to 8090 so it never collides with the PHP server.
 - `SESSION_SECRET` — signs the session cookie. Without it a random secret is
   generated per boot, so a cookie issued before a restart is rejected after
-  one. Fine locally, not fine on a server. Setting it does **not** keep
-  agents signed in across a restart on its own: sessions are held in
-  express-session's default in-memory store, which the restart empties
-  either way. See the session-store item under "Still open, in code terms".
-  Generate one with:
+  one, and every agent is signed out. Fine locally, not fine on a server:
+  set it, and agents stay signed in across a restart. Sessions themselves
+  are kept in `data/sessions.json` by `server/session-store.ts`, so both
+  halves are needed — the secret alone would not have been enough while
+  sessions were held in memory. Generate one with:
 
   ```powershell
   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -722,13 +722,12 @@ with the detail that matters to whoever fixes them:
   audit trails now exist (`data/users.json`, `logins.json`, `contact-log.json`),
   but a desk of agents still needs an endpoint per agent before the console
   can ring in more than one browser.
-- **Sessions live in memory, so a restart signs everybody out.**
-  `server/index.ts` calls `session()` with no `store`, which means
-  express-session's default `MemoryStore`. Every `systemctl restart`
-  therefore drops every agent mid-shift, and a signed-out tab is an
-  unregistered tab, so inbound calls stop ringing until someone logs back
-  in. `SESSION_SECRET` does not change this. Production wants a real store
-  (Redis, or a file-backed one) before the line carries customers.
+- **Sessions are a JSON file, which is right for one desk and not for
+  several servers.** `server/session-store.ts` keeps them in
+  `data/sessions.json`, so a restart no longer signs everybody out. It
+  assumes one process owns that file — the same assumption the call history
+  makes. Running two app servers behind a load balancer would need a shared
+  store (Redis) instead; nothing else about the design would change.
 - **Recording is on by default** (`RECORD_CALLS=true`), with the announcement
   in `RECORDING_ANNOUNCEMENT` spoken before the legs are joined. Do not switch
   it off without legal advice — see the recording section above.
