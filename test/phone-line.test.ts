@@ -67,3 +67,40 @@ test('an abandoned takeover request stops reserving the line when its lease expi
   assert.equal(updatePhoneLine('C', 'claim', false, LEASE_MS), 'standby');
   assert.equal(updatePhoneLine('C', 'claim', false, LEASE_MS + 1), 'active');
 });
+
+test('a withdrawn takeover does not strand the line with nobody holding it', () => {
+  resetPhoneLine();
+  assert.equal(updatePhoneLine('A', 'claim', true, 0), 'active');
+  assert.equal(updatePhoneLine('B', 'takeover', false, 1), 'waiting');
+
+  // B cancels, or its tab closes - either way it releases.
+  assert.equal(updatePhoneLine('B', 'release', false, 2), 'standby');
+
+  /* A's call ends. Before the release cleared the waiting entry too, this
+     returned 'disconnect': A handed the line to a tab that was no longer
+     there, then could not reclaim it, so no browser held the line and
+     inbound calls rang nowhere until the stale request expired. */
+  assert.equal(updatePhoneLine('A', 'claim', false, 3), 'active');
+  assert.equal(updatePhoneLine('A', 'claim', false, 4), 'active');
+});
+
+test('a withdrawn takeover leaves a genuine second request alone', () => {
+  resetPhoneLine();
+  assert.equal(updatePhoneLine('A', 'claim', true, 0), 'active');
+  assert.equal(updatePhoneLine('B', 'takeover', false, 1), 'waiting');
+  assert.equal(updatePhoneLine('B', 'release', false, 2), 'standby');
+  assert.equal(updatePhoneLine('C', 'takeover', false, 3), 'waiting');
+  // C still wants it, so A must still be told to hand over.
+  assert.equal(updatePhoneLine('A', 'claim', false, 4), 'disconnect');
+  updatePhoneLine('A', 'release', false, 5);
+  assert.equal(updatePhoneLine('C', 'takeover', false, 6), 'active');
+});
+
+test('releasing while holding the line does not clear someone else request', () => {
+  resetPhoneLine();
+  assert.equal(updatePhoneLine('A', 'claim', false, 0), 'active');
+  assert.equal(updatePhoneLine('B', 'takeover', false, 1), 'waiting');
+  // A releases; B's request must survive and be honoured.
+  assert.equal(updatePhoneLine('A', 'release', false, 2), 'standby');
+  assert.equal(updatePhoneLine('B', 'takeover', false, 3), 'active');
+});

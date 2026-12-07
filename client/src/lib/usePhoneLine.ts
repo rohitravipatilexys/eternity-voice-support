@@ -101,6 +101,15 @@ export function usePhoneLine(busy: MutableRefObject<boolean>, onUnauthorised?: (
 
   const requestTakeover = useCallback(() => setTakeover((requested) => requested + 1), []);
   const release = useCallback(() => api.phoneLine(tabId, 'release'), [tabId]);
+
+  /* Withdrawing has to do both halves: stop this poll asking for a
+     takeover, and tell the server to drop the queued request. The counter
+     is reset first so the restarted poll sends `claim`, which cannot
+     re-queue the request in the gap between the two calls. */
+  const cancelTakeover = useCallback(() => {
+    setTakeover(0);
+    return api.phoneLine(tabId, 'release').catch(() => {});
+  }, [tabId]);
   const releaseOnExit = useCallback(() => api.releasePhoneLine(tabId), [tabId]);
-  return { line, requestTakeover, release, releaseOnExit };
+  return { line, requestTakeover, cancelTakeover, release, releaseOnExit };
 }

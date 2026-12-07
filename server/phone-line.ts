@@ -43,8 +43,17 @@ export function updatePhoneLine(id: string, action: PhoneLineAction, busy: boole
   if (owner?.expires <= now) owner = undefined;
   if (waiting?.expires <= now) waiting = undefined;
 
-  if (action === 'release' && owner?.id === id) owner = undefined;
-  if (action === 'release') return 'standby';
+  /* A release drops BOTH roles this tab may hold. Clearing only the
+     ownership left a queued takeover behind when the waiting tab closed or
+     cancelled: the owner was then told to disconnect in favour of a tab that
+     no longer existed, released the line, and could not reclaim it — so no
+     browser held the line and inbound calls rang nowhere until the stale
+     request expired three minutes later. */
+  if (action === 'release') {
+    if (owner?.id === id) owner = undefined;
+    if (waiting?.id === id) waiting = undefined;
+    return 'standby';
+  }
 
   if (owner?.id === id) {
     owner.busy = busy;

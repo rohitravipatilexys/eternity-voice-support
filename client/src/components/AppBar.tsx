@@ -8,6 +8,11 @@ const LINE_STATES = {
   ok: { tone: 'ok', label: 'Listening', hint: 'Calls to this number ring in this browser. Keep the tab open.' },
   bad: { tone: 'bad', label: 'Not registered', hint: 'This browser is not registered with Plivo — calls will not ring here.' },
   connecting: { tone: 'connecting', label: 'Connecting', hint: 'Registering this browser with Plivo…' },
+  standby: {
+    tone: 'standby',
+    label: 'On standby',
+    hint: 'Another tab holds the support line — calls will not ring in this browser.',
+  },
 };
 
 const MENU_ITEMS = 'button:not([disabled]), a[href]';
