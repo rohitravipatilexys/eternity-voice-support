@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { config, ROOT } from './config.ts';
+import { JsonSessionStore } from './session-store.ts';
 import { apiRouter } from './routes/api.ts';
 import { ensureSeeded } from './users.ts';
 import { startSweeping } from './downloads.ts';
@@ -31,6 +32,11 @@ app.use(express.urlencoded({ extended: true })); // Plivo posts form-encoded
 app.use(
   session({
     name: 'vsnode.sid', // distinct from PHPSESSID so both consoles can be open at once
+    /* Without a store this is express-session's MemoryStore, which a
+       restart empties — every agent signed out mid-shift, and inbound calls
+       ringing nowhere until they notice. SESSION_SECRET alone never fixed
+       that: the secret only decides whether the cookie still verifies. */
+    store: new JsonSessionStore(),
     secret: config.sessionSecret || crypto.randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: false,

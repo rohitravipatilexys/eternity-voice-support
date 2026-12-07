@@ -183,6 +183,13 @@ export const config = {
      delete this file and restart to go back to what .env says. */
   usersFile: path.join(dataDir, 'users.json'),
 
+  /* Signed-in sessions. Its own file because it is the only store whose
+     records are worthless the moment they expire — losing it signs everyone
+     out, which is inconvenient, while losing call history is not
+     recoverable at all. Keeping them apart means neither can take the other
+     down with it. */
+  sessionsFile: path.join(dataDir, 'sessions.json'),
+
   loginLogFile: path.join(dataDir, 'logins.json'),
   contactLogFile: path.join(dataDir, 'contact-log.json'),
 
