@@ -267,8 +267,12 @@ Two settings have no PHP equivalent:
 
 - `PORT` — defaults to 8090 so it never collides with the PHP server.
 - `SESSION_SECRET` — signs the session cookie. Without it a random secret is
-  generated per boot, so every agent is signed out whenever the server
-  restarts. Fine locally, not fine on a server. Generate one with:
+  generated per boot, so a cookie issued before a restart is rejected after
+  one, and every agent is signed out. Fine locally, not fine on a server:
+  set it, and agents stay signed in across a restart. Sessions themselves
+  are kept in `data/sessions.json` by `server/session-store.ts`, so both
+  halves are needed — the secret alone would not have been enough while
+  sessions were held in memory. Generate one with:
 
   ```powershell
   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -718,6 +722,12 @@ with the detail that matters to whoever fixes them:
   audit trails now exist (`data/users.json`, `logins.json`, `contact-log.json`),
   but a desk of agents still needs an endpoint per agent before the console
   can ring in more than one browser.
+- **Sessions are a JSON file, which is right for one desk and not for
+  several servers.** `server/session-store.ts` keeps them in
+  `data/sessions.json`, so a restart no longer signs everybody out. It
+  assumes one process owns that file — the same assumption the call history
+  makes. Running two app servers behind a load balancer would need a shared
+  store (Redis) instead; nothing else about the design would change.
 - **Recording is on by default** (`RECORD_CALLS=true`), with the announcement
   in `RECORDING_ANNOUNCEMENT` spoken before the legs are joined. Do not switch
   it off without legal advice — see the recording section above.

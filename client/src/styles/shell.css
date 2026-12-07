@@ -428,3 +428,106 @@
 .panel-form > .field-label:first-child { margin-top: 0; }
 .panel-form-actions { display: flex; gap: 10px; margin-top: 24px; }
 
+
+/* ---------------------------------------------- the support line's state */
+
+/* The strip is an alert now. In plain grey, "calls will not ring here" read
+   as decoration and was missed; amber with an icon is the same information
+   an agent cannot skim past. `.line-status.alert` is two classes so these
+   win over .alert in downloads.css without depending on import order, and
+   the strip keeps its full-bleed shape rather than the inset card shape the
+   alert class has elsewhere. */
+.line-status.alert {
+  margin-left: var(--nav-w);
+  padding: 10px var(--gutter);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+.line-status .alert-icon { margin-top: 0; }
+.line-status-text { flex: 1 1 auto; }
+.line-status-btn { flex: none; }
+
+/* A tab that has released the line is not "Connecting" and never will be.
+   Grey rather than red: nothing is broken, this tab is simply not the one
+   holding the line. The rings stop for the same reason they stop on a failed
+   registration — nothing is listening. */
+.line-standby { --line-accent: var(--muted); }
+.line-standby .radar-ring { animation: none; opacity: .3; }
+
+/* ------------------------------------------- waiting for a takeover */
+
+.line-wait-live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+/* A live request, not a spinner: the wait has no progress to report, it ends
+   when somebody else's conversation ends. A pulse says "still queued"
+   without implying a measurable amount of work left. */
+.line-wait-pulse {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 0 rgba(247, 144, 9, .5);
+  animation: line-wait-pulse 1.8s ease-out infinite;
+}
+
+@keyframes line-wait-pulse {
+  70% { box-shadow: 0 0 0 9px rgba(247, 144, 9, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(247, 144, 9, 0); }
+}
+
+.line-wait-copy { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
+.line-wait-muted { color: var(--muted); }
+.line-wait .modal-foot { margin-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .line-wait-pulse { animation: none; }
+}
+
+.line-wait-pulse-red {
+  background: var(--red);
+  box-shadow: 0 0 0 0 rgba(217, 45, 32, .5);
+  animation-name: line-wait-pulse-red;
+}
+
+@keyframes line-wait-pulse-red {
+  70% { box-shadow: 0 0 0 9px rgba(217, 45, 32, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, 0); }
+}
+
+/* ------------------------------- the first time a tab lands on standby */
+
+/* Grey, not amber: standby is the system working as designed, and an
+   alarm colour here would teach the agent to distrust a console that is
+   fine. The pulse still moves, because the state is live - it ends the
+   moment the other browser lets go. */
+.line-wait-pulse-grey {
+  background: var(--muted);
+  box-shadow: 0 0 0 0 rgba(102, 112, 133, .45);
+  animation-name: line-wait-pulse-grey;
+}
+
+@keyframes line-wait-pulse-grey {
+  70% { box-shadow: 0 0 0 9px rgba(102, 112, 133, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(102, 112, 133, 0); }
+}
+
+.line-standby-points {
+  margin: 0 0 4px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.line-standby-points li { margin-bottom: 8px; }
+.line-standby-points li:last-child { margin-bottom: 0; }
