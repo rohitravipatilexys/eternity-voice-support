@@ -64,10 +64,10 @@ export default function LineHandedOverDialog({
           </p>
 
           <div className="modal-foot">
-            <button type="button" className="btn btn-default" onClick={onDismiss}>
+            <button type="button" className="btn btn-default" onClick={onDismiss} autoFocus>
               Continue without it
             </button>
-            <button type="button" className="btn btn-primary" onClick={onTakeOver} autoFocus>
+            <button type="button" className="btn btn-primary" onClick={onTakeOver}>
               Take the line back
             </button>
           </div>

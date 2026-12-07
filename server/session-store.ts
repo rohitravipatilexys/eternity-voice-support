@@ -59,16 +59,18 @@ export class JsonSessionStore extends session.Store {
   private file = jsonFile<StoredSession>(() => config.sessionsFile);
   private live = new Map<string, StoredSession>();
   private ready: Promise<void>;
+  /** False after a failed read. A later write would replace the file. */
+  private writesEnabled = true;
 
   constructor() {
     super();
     this.ready = this.hydrate();
   }
 
-  /* A store that cannot read its file must not pretend the desk is empty:
-     that would sign everyone out, which is the exact failure this class
-     exists to remove. It starts empty but keeps serving, so the worst case
-     is the old behaviour rather than something worse. */
+  /* A missing file is a new store. Anything else — a torn read, a file that
+     is not JSON — must not be overwritten. Persisting an empty map would
+     replace every saved session with whatever this process has seen since
+     the failed read. Memory still accepts logins; they last until restart. */
   private async hydrate() {
     try {
       const data = await this.file.read();
@@ -79,18 +81,23 @@ export class JsonSessionStore extends session.Store {
         }
       }
     } catch (error) {
-      console.error('[sessions] could not read the session store:', error.message);
+      this.writesEnabled = false;
+      console.error(
+        '[sessions] could not read the session store; session writes are disabled until restart:',
+        error.message,
+      );
     }
   }
 
-  /** Mirror the live map to disk, dropping anything that has expired. */
-  private persist() {
+  /** Drop expired sessions, then mirror the map to disk when writes are allowed. */
+  private persist(): Promise<void> {
     const now = Date.now();
     for (const [sid, rec] of this.live) {
       if (rec.expires <= now) this.live.delete(sid);
     }
+    if (!this.writesEnabled) return Promise.resolve();
     const snapshot = Object.fromEntries(this.live);
-    return this.file.mutate(() => snapshot);
+    return this.file.mutate(() => snapshot).then(() => undefined);
   }
 
   get = (sid: string, done) => {

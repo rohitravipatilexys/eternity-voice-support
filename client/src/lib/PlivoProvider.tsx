@@ -73,7 +73,10 @@ export function PlivoProvider({
   const onCallChange = useCallback(() => setCallVersion((n) => n + 1), []);
 
   const busy = useRef(false);
-  const { line, requestTakeover, cancelTakeover, release, releaseOnExit } = usePhoneLine(busy, onUnauthorised);
+  const { line, requestTakeover, cancelTakeover, declineLine, release, releaseOnExit } = usePhoneLine(
+    busy,
+    onUnauthorised,
+  );
   const plivo = usePlivo(line === 'active' ? creds : null, onCallChange);
   busy.current = Boolean(plivo.incoming || plivo.active || plivo.dialing);
 
@@ -257,7 +260,10 @@ export function PlivoProvider({
             setStandbySeen(true);
             requestTakeover();
           }}
-          onDismiss={() => setStandbySeen(true)}
+          onDismiss={() => {
+            setStandbySeen(true);
+            declineLine();
+          }}
         />
       )}
       {children}

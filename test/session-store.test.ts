@@ -27,6 +27,11 @@ function touch(store, sid, sess): Promise<void> {
     store.touch(sid, sess, (err) => (err ? reject(err) : resolve())),
   );
 }
+function length(store): Promise<number> {
+  return new Promise((resolve, reject) =>
+    store.length((err, n) => (err ? reject(err) : resolve(n))),
+  );
+}
 
 /** Points config at a throwaway file for the duration of one test. */
 async function useTempStore(t) {
@@ -116,6 +121,48 @@ test('touch keeps memory current without writing on every request', async (t) =>
   await touch(store, 'sid-1', { cookie: { maxAge: 60 * 60 * 1000 + 10 * 60 * 1000 } });
   await store.idle();
   assert.ok(JSON.parse(await readFile(file, 'utf8'))['sid-1'].expires > firstWrite);
+});
+
+test('an unreadable session file is left unchanged and new logins stay in memory', async (t) => {
+  const file = await useTempStore(t);
+  const original = '{not json';
+  await writeFile(file, original);
+
+  const logged: string[] = [];
+  const report = console.error;
+  console.error = (...args: unknown[]) => {
+    logged.push(args.map(String).join(' '));
+  };
+  t.after(() => {
+    console.error = report;
+  });
+
+  const store = new JsonSessionStore();
+  await set(store, 'sid-1', { ...inAnHour(), user: 'ada' });
+  assert.equal((await get(store, 'sid-1')).user, 'ada');
+  await store.idle();
+  assert.equal(await readFile(file, 'utf8'), original);
+  assert.match(logged.join('\n'), /session writes are disabled until restart/);
+});
+
+test('a memory-only session store still drops expired sessions', async (t) => {
+  const file = await useTempStore(t);
+  const original = '{not json';
+  await writeFile(file, original);
+  const report = console.error;
+  console.error = () => {};
+  t.after(() => {
+    console.error = report;
+  });
+
+  const store = new JsonSessionStore();
+  await set(store, 'old', { cookie: { expires: new Date(Date.now() - 5000).toISOString() } });
+  await set(store, 'new', { ...inAnHour(), user: 'ada' });
+  assert.equal(await length(store), 1);
+  assert.equal((await get(store, 'new')).user, 'ada');
+  assert.equal(await get(store, 'old'), null);
+  await store.idle();
+  assert.equal(await readFile(file, 'utf8'), original);
 });
 
 test('a corrupt record signs out one agent, not the whole desk', async (t) => {

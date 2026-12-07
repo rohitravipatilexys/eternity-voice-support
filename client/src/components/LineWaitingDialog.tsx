@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import { useDialog } from '../lib/useDialog.ts';
 
 /**
- * Shown while this tab has asked for the support line and the tab holding it
- * is still on a call.
+ * Shown while this tab has asked for the support line and another tab still
+ * holds it. That tab may be on a call, or it may not have released yet.
  *
  * A dialog rather than the strip the other line states use, because this one
  * is the direct answer to a button the agent has just pressed. The other
@@ -45,12 +45,12 @@ export default function LineWaitingDialog({ onCancel }: { onCancel: () => void }
         <div className="modal-body">
           <p className="line-wait-live" role="status">
             <span className="line-wait-pulse" aria-hidden="true" />
-            <span>Another tab is on a call.</span>
+            <span>Waiting for the other tab.</span>
           </p>
 
           <p className="line-wait-copy">
-            The line moves to this tab as soon as that call ends. The call in progress is not
-            interrupted, so this can take as long as the conversation does.
+            The other tab holds the phone line. The line will move here when that tab releases
+            it. Any call in progress will continue uninterrupted.
           </p>
 
           <p className="line-wait-copy line-wait-muted">
