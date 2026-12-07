@@ -25,7 +25,7 @@ export default function ContactPanel({ contact, countryCode = '', onSave, onClos
   /**
    * A stored number is E.164, but the field in front of the agent means "the
    * national number for the country on show". Split it back apart so editing
-   * +919876543210 presents +91 in the picker and 9876543210 in the box, rather
+   * +919876543210 presents +91 beside the field and 9876543210 in the box, rather
    * than making them retype a country code they never typed in the first place.
    */
   const start = useMemo(() => {
@@ -39,7 +39,7 @@ export default function ContactPanel({ contact, countryCode = '', onSave, onClos
 
   const [name, setName] = useState(contact ? contact.name || '' : '');
   const [number, setNumber] = useState(start.text);
-  const [iso, setIso] = useState(start.iso);
+  const [iso] = useState(start.iso);
   const [company, setCompany] = useState(contact ? contact.company || '' : '');
   const [notes, setNotes] = useState(contact ? contact.notes || '' : '');
   const [busy, setBusy] = useState(false);
@@ -128,7 +128,6 @@ export default function ContactPanel({ contact, countryCode = '', onSave, onClos
           value={number}
           onChange={setNumber}
           country={country}
-          onCountry={setIso}
           labelBase="Contact number"
         />
         {hasDigits ? (

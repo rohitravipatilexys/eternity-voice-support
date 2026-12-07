@@ -25,7 +25,7 @@ export default function DialCard({
   onDial,
   onClearHint,
 }) {
-  const { target, setTarget, setIso, country, resolved, typedDigits, press } = useDialEntry(countryCode);
+  const { target, setTarget, country, resolved, typedDigits, press } = useDialEntry(countryCode);
 
   function pressKey(key) {
     if (onClearHint) onClearHint();
@@ -58,7 +58,6 @@ export default function DialCard({
           value={target}
           onChange={setTarget}
           country={country}
-          onCountry={setIso}
           labelBase="Number to call"
         />
 

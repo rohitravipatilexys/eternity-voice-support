@@ -244,8 +244,8 @@
   box-shadow: 0 0 0 2px rgba(5, 145, 255, .1);
 }
 
-/* The select stays focusable. The label is the closed state ("+91");
-   the option text is what the open list shows. */
+/* A fixed calling code. It must not take clicks or keys: the number beside
+   it is the only thing the agent types into. */
 .dial-cc {
   position: absolute;
   left: 10px;
@@ -253,40 +253,18 @@
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-}
-
-.dial-cc-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
+  pointer-events: none;
 }
 
 .dial-cc-label {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
   padding-right: 8px;
   border-right: 1px solid var(--border);
   color: rgba(0, 0, 0, .88);
   font-size: 14px;
   line-height: 1;
   white-space: nowrap;
-  pointer-events: none;
-}
-
-.dial-cc-select:focus-visible + .dial-cc-label {
-  outline: 2px solid var(--plum);
-  outline-offset: 2px;
-  border-radius: 4px;
-  color: var(--plum);
 }
 
 .dial-field-lg {

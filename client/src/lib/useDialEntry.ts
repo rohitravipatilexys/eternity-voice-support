@@ -7,8 +7,8 @@ import { dialTarget } from './phone-format.ts';
  *
  * The console card and the call dialog both use this. The number is resolved
  * here, in the browser, because the server only knows its own configured
- * calling code. Picking Singapore and sending bare digits would have been
- * promoted with +91 and rung the wrong country.
+ * calling code. The country is that configured code — there is no picker —
+ * so a bare national number is always promoted with it.
  */
 export function useDialEntry(countryCode = '') {
   const [target, setTarget] = useState('');
@@ -28,5 +28,5 @@ export function useDialEntry(countryCode = '') {
     setIso(defaultCountry(countryCode).iso2);
   }, [countryCode]);
 
-  return { target, setTarget, setIso, country, resolved, typedDigits, press, reset };
+  return { target, setTarget, country, resolved, typedDigits, press, reset };
 }

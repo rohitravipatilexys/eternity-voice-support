@@ -12,9 +12,8 @@ const FOCUSABLE =
  * of thing that is quietly wrong in the second copy — it was written once for
  * the dial pad and is shared from here rather than pasted.
  *
- * `offsetParent === null` filters out anything hidden, which matters because
- * the dial pad's country picker disappears the moment an agent types a "+".
- * A trap that still counted it would send Tab to an element that is not there.
+ * `offsetParent === null` filters out anything hidden, so Tab never lands on
+ * a control that is not on screen.
  */
 export function useDialog(open: boolean, close: () => void, ref: RefObject<HTMLElement>) {
   useEffect(() => {

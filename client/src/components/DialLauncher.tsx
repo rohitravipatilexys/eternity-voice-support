@@ -36,7 +36,7 @@ export default function DialLauncher({
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('contacts');
   const [pickQuery, setPickQuery] = useState('');
-  const { target, setTarget, setIso, country, resolved, typedDigits, press, reset } =
+  const { target, setTarget, country, resolved, typedDigits, press, reset } =
     useDialEntry(countryCode);
 
   const { contacts } = useContactsContext();
@@ -276,7 +276,6 @@ export default function DialLauncher({
                       value={target}
                       onChange={setTarget}
                       country={country}
-                      onCountry={setIso}
                       inputRef={inputRef}
                       labelBase="Number to call"
                     />
