@@ -33,11 +33,18 @@ Everything else ships, and all of it is needed:
 ```
 server/      the API, the Plivo webhooks, the stores
 shared/      Call classification and CSV helpers imported by the server
+assets/      the demo recording played when Plivo credentials are absent
 client/      the React source, plus client/dist once it is built
 scripts/     seed-demo.ts
 deploy/      this file, the vhost and the unit file
 package.json  package-lock.json  tsconfig.json  .env.example  README.md
 ```
+
+`assets/sample-recording.mp3` has to be in that copy. The server resolves it
+from the location of `server/config.ts`, not from the process working directory
+and not from `data/`. Seeded rows then play after an upgrade without running
+seed again. Leaving the file behind makes those rows fail with "the demo
+sample could not be loaded."
 
 `shared/` is the one that gets forgotten: it sits outside `server/` and looks
 like client code, but `server/call-list.ts` imports from it, so a deploy that

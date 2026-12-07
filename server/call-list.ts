@@ -42,7 +42,7 @@ export function recordingFileName(call) {
   if (!call.recordingUrl) return '';
   const stamp = String(call.startedAt || '').slice(0, 19).replace(/[:T]/g, '-');
   const safeId = String(call.uuid).replace(/[^A-Za-z0-9_-]/g, '');
-  return `recordings/${stamp}_${safeId}.${recordingExtension()}`;
+  return `recordings/${stamp}_${safeId}.${recordingExtension(call)}`;
 }
 
 /**

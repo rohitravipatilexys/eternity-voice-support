@@ -92,7 +92,7 @@ export default function AdminCallsPage({ creds, onSignOut }) {
         />
 
         {nowPlaying ? (
-          <div className="panel-foot">
+          <div className="player-dock">
             <RecordingBar
               key={nowPlaying.uuid}
               call={nowPlaying}

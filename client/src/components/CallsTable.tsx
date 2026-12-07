@@ -85,7 +85,7 @@ function Party({ value, countryCode, withFirm = false }) {
  * to anyone reading it. The reference asks the three questions a desk
  * actually has: who, what happened, and is the audio safe.
  *
- * Playback is one shared bar under the table rather than a player in every
+ * Playback is one shared bar pinned to the window rather than a player in every
  * row. The page owns it; this table only says which call was asked for.
  */
 export default function CallsTable({

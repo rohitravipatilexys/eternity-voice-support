@@ -7,6 +7,7 @@
  * only thing standing between a webhook-supplied URL and this server fetching
  * whatever address it names.
  */
+import fs from 'node:fs/promises';
 import { config } from './config.ts';
 
 /**
@@ -48,9 +49,27 @@ function cachePut(uuid, entry) {
   }
 }
 
-/** mp3 unless the account is configured for wav. */
-export function recordingExtension() {
+/**
+ * Seeded rows point at media.plivo.com addresses that do not exist. Without
+ * account credentials those rows play the bundled tone. A configured account
+ * keeps the Plivo path, including a demo- id left over from a seed.
+ */
+export function usesDemoRecording(call) {
+  return Boolean(call)
+    && (!config.authId || !config.authToken)
+    && String(call.uuid || '').startsWith('demo-');
+}
+
+/** mp3 for the bundled demo tone. Otherwise mp3 unless the account is set to wav. */
+export function recordingExtension(call) {
+  if (usesDemoRecording(call)) return 'mp3';
   return String(config.recordingFormat || 'mp3').toLowerCase() === 'wav' ? 'wav' : 'mp3';
+}
+
+/** Name on the single-call response. The archive uses its own folder and stamp. */
+export function recordingResponseName(call) {
+  const safeName = String(call && call.uuid || '').replace(/[^A-Za-z0-9_-]/g, '');
+  return `call-${safeName}.${recordingExtension(call)}`;
 }
 
 /**
@@ -74,6 +93,20 @@ export async function fetchRecording(call) {
 
   const cached = cacheGet(call.uuid);
   if (cached) return cached;
+
+  if (usesDemoRecording(call)) {
+    try {
+      const body = await fs.readFile(config.sampleRecordingFile);
+      const entry = { body, type: 'audio/mpeg' };
+      cachePut(call.uuid, entry);
+      return entry;
+    } catch (cause) {
+      const err: RecordingError = new Error('The demo sample could not be loaded.');
+      err.status = 500;
+      err.detail = cause && cause.message ? cause.message : null;
+      throw err;
+    }
+  }
 
   if (!config.authId || !config.authToken) {
     const err: RecordingError = new Error('Plivo auth_id / auth_token are not configured.');
@@ -122,7 +155,7 @@ export async function fetchRecording(call) {
 
   const type =
     upstream.headers.get('content-type') ||
-    (recordingExtension() === 'wav' ? 'audio/wav' : 'audio/mpeg');
+    (recordingExtension(call) === 'wav' ? 'audio/wav' : 'audio/mpeg');
   const body = Buffer.from(await upstream.arrayBuffer());
 
   const entry = { body, type };

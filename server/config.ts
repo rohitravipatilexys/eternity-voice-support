@@ -171,6 +171,12 @@ export const config = {
   // happen, and each console should own its own data.
   dataFile: path.join(dataDir, 'calls.json'),
 
+  /* Bundled 8-second tone for seeded demo rows when this machine has no
+     Plivo credentials. The path comes from this file's own location, so a
+     different working directory or DATA_DIR still finds it, and an upgrade
+     plays rows that were seeded earlier. A configured account never reads it. */
+  sampleRecordingFile: path.join(ROOT, 'assets', 'sample-recording.mp3'),
+
   // The phone book. Its own file, so a rolled-over call history never takes
   // contacts with it.
   contactsFile: path.join(dataDir, 'contacts.json'),

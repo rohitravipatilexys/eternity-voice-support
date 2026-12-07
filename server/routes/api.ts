@@ -2,7 +2,7 @@ import { config, configSources, baseUrl } from '../config.ts';
 import { listCalls, getCall, applyCallEvent, countCalls, now } from '../store.ts';
 import { updatePhoneLine, LEASE_MS } from '../phone-line.ts';
 import { countContacts } from '../contacts.ts';
-import { fetchRecording, sendRange, recordingExtension } from '../recordings.ts';
+import { fetchRecording, sendRange, recordingResponseName } from '../recordings.ts';
 import { countUsers } from '../users.ts';
 import { listLogins } from '../logs.ts';
 import { createApiRouter } from './api-router.ts';
@@ -98,9 +98,8 @@ apiRouter.get('/recording', requireSignedIn, async (req, res) => {
     });
   }
 
-  const safeName = uuid.replace(/[^A-Za-z0-9_-]/g, '');
   res.set('Content-Type', audio.type);
-  res.set('Content-Disposition', `inline; filename="call-${safeName}.${recordingExtension()}"`);
+  res.set('Content-Disposition', `inline; filename="${recordingResponseName(call)}"`);
   res.set('Cache-Control', 'private, max-age=600');
 
   return sendRange(req, res, audio.body);

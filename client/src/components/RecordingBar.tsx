@@ -31,7 +31,7 @@ function CloseIcon() {
 }
 
 /**
- * One player, at the foot of the card, as the reference has it.
+ * One player, pinned to the bottom of the window.
  *
  * Every recorded row used to carry its own <audio>. That meant a browser
  * player in a 260px cell, twenty-five of them on a page, and a two-second

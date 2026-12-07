@@ -245,6 +245,26 @@
 
 /* --------------------------------------------------------------- player */
 
+/* The bar stays outside the table, so a poll can rebuild the rows without
+   cutting the audio off. It is pinned to the window, not the foot of the
+   card: a long list used to hide it below the fold. Modals sit above it. */
+.player-dock {
+  position: fixed;
+  z-index: 70;
+  left: var(--nav-w);
+  right: 0;
+  bottom: 0;
+  padding: 12px var(--gutter) 14px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px rgba(16, 24, 40, .08);
+}
+
+/* One clearance per breakpoint. The page padding and the dial button both
+   read it, so the button stays above the close control. */
+body:has(.player-dock) { --player-clearance: 88px; }
+body:has(.player-dock) .shell-main { padding-bottom: var(--player-clearance); }
+
 .player {
   display: flex;
   align-items: center;
@@ -308,9 +328,25 @@
   border-radius: 4px;
 }
 
+@media (max-width: 1199.98px) {
+  .player-dock { left: 0; }
+}
+
 @media (max-width: 767.98px) {
+  body:has(.player-dock) { --player-clearance: 132px; }
   .player { flex-wrap: wrap; }
-  .player-who { white-space: normal; }
+  .player-who {
+    flex: 1 1 0;
+    width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   .track { flex: 1 0 100%; order: 3; }
   .panel-foot { padding: 12px var(--gutter); }
 }

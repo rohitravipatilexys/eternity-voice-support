@@ -33,8 +33,8 @@ const EMPTY_MESSAGE = {
 /**
  * Recent / Recorded / All, with search, the shared player, and the pager.
  *
- * The player sits outside the table so a poll can rebuild the rows without
- * stopping playback.
+ * The player is pinned to the bottom of the window, outside the table, so a
+ * poll can rebuild the rows without stopping playback.
  */
 export default function RecentActivity({ calls, updatedAt, countryCode }) {
   const { lookup } = useContactsContext();
@@ -133,7 +133,7 @@ export default function RecentActivity({ calls, updatedAt, countryCode }) {
         />
 
         {nowPlaying ? (
-          <div className="panel-foot">
+          <div className="player-dock">
             <RecordingBar
               key={nowPlaying.uuid}
               call={nowPlaying}

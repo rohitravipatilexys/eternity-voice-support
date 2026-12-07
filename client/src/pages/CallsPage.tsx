@@ -25,7 +25,7 @@ const FILTERS = {
 };
 
 /**
- * Filtered history with a player under the table.
+ * Filtered history. The player is pinned to the bottom of the window.
  *
  * Polls more slowly than the console — this is a review screen, not a live
  * one. The player sits outside the table, so a poll does not rebuild the row
@@ -41,7 +41,7 @@ export default function CallsPage({ creds, onSignOut }) {
   const { lookup } = useContactsContext();
 
   const [params] = useSearchParams();
-  /* The call loaded in the player under the table, or null. */
+  /* The call loaded in the pinned player, or null. */
   const [nowPlaying, setNowPlaying] = useState(null);
   const [query, setQuery] = useState('');
 
@@ -126,7 +126,7 @@ export default function CallsPage({ creds, onSignOut }) {
           />
 
           {nowPlaying ? (
-            <div className="panel-foot">
+            <div className="player-dock">
               <RecordingBar
                 key={nowPlaying.uuid}
                 call={nowPlaying}

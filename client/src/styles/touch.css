@@ -31,6 +31,12 @@
   .fab { right: 16px; bottom: 16px; width: 52px; height: 52px; }
 }
 
+/* Same clearance the page reserves, plus a gap, so the button clears the
+   player instead of sitting on its close control. */
+body:has(.player-dock) .fab {
+  bottom: calc(var(--player-clearance) + 16px);
+}
+
 /* ---------------------------------------------------------------- touch */
 
 @media (pointer: coarse) {
