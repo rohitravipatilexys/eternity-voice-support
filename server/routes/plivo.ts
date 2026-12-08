@@ -221,18 +221,28 @@ async function dialDone(req, res) {
     status: outcome,
   });
 
-  /* Logged on purpose. A declined call and one that simply rang out are
-     meant to be treated differently, and Plivo's own status is the only
-     thing that can tell them apart — which we cannot know until a real
-     reject has been through here. */
+  /* Logged because the status is the only record of HOW a call failed.
+     The caller is told the same thing either way, deliberately, but an
+     operator reading the log should still be able to tell a declined call
+     from one that rang out, and both from an endpoint never registered. */
   console.log(`[plivo] dial finished DialStatus=${JSON.stringify(p.DialStatus ?? null)} -> ${outcome}`);
 
   if (outcome === 'completed') {
     return sendXml(res, '<?xml version="1.0" encoding="UTF-8"?>\n<Response/>');
   }
+
+  /* One sentence for every way a call can go unanswered, saying only what
+     is true of all of them. "All our agents are busy" claimed a specific
+     reason and it was the wrong one nearly every time: one agent declining
+     is not every agent being busy, and neither is an empty desk or a
+     closed browser tab.
+
+     Declined and rang-out sound identical on purpose. If they did not, a
+     caller could work out that somebody saw their number and chose not to
+     pick up, which is a worse thing to learn than a vague apology. */
   return sendXml(
     res,
-    speakResponse('Sorry, all our agents are busy at the moment. Please call back later.'),
+    speakResponse("Sorry, we're unable to take your call right now. Please call back later."),
   );
 }
 

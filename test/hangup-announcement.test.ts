@@ -80,7 +80,7 @@ test('the answer XML says nothing after the dial, and hands the ending to dial-d
     !afterDial.includes('<Speak'),
     `nothing may follow </Dial> on an inbound call, found: ${afterDial.trim()}`,
   );
-  assert.ok(!body.includes('agents are busy'), 'the announcement must not be in the answer XML');
+  assert.ok(!body.includes('unable to take'), 'the announcement must not be in the answer XML');
 
   // redirect="true" is what makes dial-done's reply the rest of the call.
   assert.match(body, /<Dial[^>]*redirect="true"/);
@@ -100,20 +100,43 @@ test('a call the agent answered and hung up ends in silence', async (t) => {
   assert.match(body, /<Response\s*\/>/);
 });
 
-test('a call nobody answered still gets the announcement', async (t) => {
+test('every way of not answering gets the same announcement', async (t) => {
   const origin = await startServer(t);
 
-  for (const DialStatus of ['no-answer', 'busy', 'failed']) {
+  /* 'busy' is what a declined call is expected to arrive as, and it has to
+     be indistinguishable from 'no-answer': a caller who can tell the two
+     apart has learnt that somebody saw their number and chose not to pick
+     up. So this asserts they are byte-for-byte identical, not merely that
+     each says something. */
+  const spoken = [];
+  for (const DialStatus of ['no-answer', 'busy', 'failed', 'cancel', '']) {
     const { status, body } = await post(origin, '/plivo/dial-done', {
-      CallUUID: `unanswered-${DialStatus}`,
+      CallUUID: `unanswered-${DialStatus || 'blank'}`,
       DialStatus,
     });
     assert.equal(status, 200);
     assert.ok(
-      body.includes('agents are busy'),
-      `${DialStatus} should still tell the caller, got: ${body}`,
+      body.includes('unable to take your call'),
+      `${DialStatus || '(blank)'} should still tell the caller, got: ${body}`,
     );
+    spoken.push(body);
   }
+
+  assert.equal(new Set(spoken).size, 1, 'the reason a call failed must not change what is said');
+});
+
+test('the announcement does not claim a reason it cannot know', async (t) => {
+  const origin = await startServer(t);
+
+  const { body } = await post(origin, '/plivo/dial-done', {
+    CallUUID: 'declined-1',
+    DialStatus: 'busy',
+  });
+
+  /* The old wording. One agent pressing Decline is not every agent being
+     busy, and an empty desk is not either — it was a specific claim that
+     was false in nearly every case that reached it. */
+  assert.ok(!body.includes('agents are busy'), `must not blame busy agents, got: ${body}`);
 });
 
 test('an outbound call keeps its silent dial, so the agent never hears the customer line', async (t) => {
