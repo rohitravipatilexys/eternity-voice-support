@@ -58,16 +58,22 @@ async function answer(req, res) {
     return sendXml(res, speakResponse('No agent endpoint is configured on the server.'));
   }
 
-  // callerId carries the customer's number through, so the agent sees who is calling.
+  /* callerId carries the customer's number through, so the agent sees who is
+     calling.
+
+     Nothing follows </Dial> any more. The "all our agents are busy"
+     announcement used to sit here, and Plivo plays whatever follows a <Dial>
+     once the dial ends — for ANY reason. So a customer who had just finished
+     talking to an agent heard "sorry, all our agents are busy" the moment
+     the agent hung up, as did one whose call was declined. The announcement
+     now lives in dialDone, which knows how the dial actually ended. */
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<Response>\n' +
     recordXml(req, uuid) +
-    dialOpen(req, from) +
+    dialOpen(req, from, true) +
     `    <User>sip:${xe(endpoint)}@phone.plivo.com</User>\n` +
     '  </Dial>\n' +
-    '  <Speak language="en-GB" voice="WOMAN">Sorry, all our agents are busy at the moment. ' +
-    'Please call back later.</Speak>\n' +
     '</Response>';
 
   sendXml(res, xml);
@@ -194,15 +200,40 @@ function dialOutcome(raw) {
   return DIAL_OUTCOMES.has(status) ? status : 'failed';
 }
 
-/** Fires once the dial finishes: completed, no-answer, busy or failed. */
+/**
+ * Fires once the dial finishes: completed, no-answer, busy or failed.
+ *
+ * The inbound <Dial> redirects here, so what this returns is the remainder
+ * of the caller's call. A dial that connected is a finished conversation and
+ * must end in silence; only a call nobody took gets the announcement.
+ *
+ * Outbound and the self-test <Record> also post here with redirect="false",
+ * where Plivo discards whatever comes back. Returning XML is harmless for
+ * them, and the agent never hears a line written for customers.
+ */
 async function dialDone(req, res) {
   const p = params(req);
+  const outcome = dialOutcome(p.DialStatus);
+
   await applyCallEvent(p.CallUUID || null, {
     type: 'dial-status',
     at: now(),
-    status: dialOutcome(p.DialStatus),
+    status: outcome,
   });
-  res.sendStatus(200);
+
+  /* Logged on purpose. A declined call and one that simply rang out are
+     meant to be treated differently, and Plivo's own status is the only
+     thing that can tell them apart — which we cannot know until a real
+     reject has been through here. */
+  console.log(`[plivo] dial finished DialStatus=${JSON.stringify(p.DialStatus ?? null)} -> ${outcome}`);
+
+  if (outcome === 'completed') {
+    return sendXml(res, '<?xml version="1.0" encoding="UTF-8"?>\n<Response/>');
+  }
+  return sendXml(
+    res,
+    speakResponse('Sorry, all our agents are busy at the moment. Please call back later.'),
+  );
 }
 
 /** Per-leg events while the dial is ringing. Marks the call answered. */

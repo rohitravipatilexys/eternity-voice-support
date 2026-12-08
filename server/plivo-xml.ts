@@ -104,14 +104,28 @@ export function recordXml(req, callUuid) {
   return xml;
 }
 
-/** The <Dial> wrapper both answer and outbound build, minus its contents. */
-export function dialOpen(req, callerId) {
+/**
+ * The <Dial> wrapper both answer and outbound build, minus its contents.
+ *
+ * `redirect` decides who owns the rest of the caller's call once the dial
+ * ends. With it false Plivo posts to the action URL, throws the reply away
+ * and carries on with whatever follows <Dial> in this document — so anything
+ * after it plays on every outcome alike. With it true the action URL's reply
+ * IS the rest of the call, which is the only way to say something to a
+ * caller nobody answered without also saying it to one whose conversation
+ * has just finished.
+ *
+ * Inbound passes true. Outbound stays false: there is nothing after its
+ * <Dial> to guard against, and its caller is the agent, who should never
+ * hear the announcement meant for customers.
+ */
+export function dialOpen(req, callerId, redirect = false) {
   const root = baseUrl(req);
   return (
     `  <Dial callerId="${xe(callerId)}"` +
     ` timeout="${Number(config.ringTimeout) || 30}"` +
     ` action="${xe(`${root}/plivo/dial-done`)}" method="POST"` +
     ` callbackUrl="${xe(`${root}/plivo/dial-events`)}" callbackMethod="POST"` +
-    ' redirect="false">\n'
+    ` redirect="${redirect ? 'true' : 'false'}">\n`
   );
 }
