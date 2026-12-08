@@ -7,8 +7,9 @@ import { dialTarget } from './phone-format.ts';
  *
  * The console card and the call dialog both use this. The number is resolved
  * here, in the browser, because the server only knows its own configured
- * calling code. The country is that configured code — there is no picker —
- * so a bare national number is always promoted with it.
+ * calling code. That code is where the field starts; `setCountry` is how the
+ * picker moves it, and a bare national number is promoted with whichever
+ * country is on show.
  */
 export function useDialEntry(countryCode = '') {
   const [target, setTarget] = useState('');
@@ -28,5 +29,5 @@ export function useDialEntry(countryCode = '') {
     setIso(defaultCountry(countryCode).iso2);
   }, [countryCode]);
 
-  return { target, setTarget, country, resolved, typedDigits, press, reset };
+  return { target, setTarget, country, setCountry: setIso, resolved, typedDigits, press, reset };
 }

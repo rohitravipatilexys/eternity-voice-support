@@ -39,7 +39,7 @@ export default function ContactPanel({ contact, countryCode = '', onSave, onClos
 
   const [name, setName] = useState(contact ? contact.name || '' : '');
   const [number, setNumber] = useState(start.text);
-  const [iso] = useState(start.iso);
+  const [iso, setIso] = useState(start.iso);
   const [company, setCompany] = useState(contact ? contact.company || '' : '');
   const [notes, setNotes] = useState(contact ? contact.notes || '' : '');
   const [busy, setBusy] = useState(false);
@@ -128,6 +128,7 @@ export default function ContactPanel({ contact, countryCode = '', onSave, onClos
           value={number}
           onChange={setNumber}
           country={country}
+          onCountry={setIso}
           labelBase="Contact number"
         />
         {hasDigits ? (

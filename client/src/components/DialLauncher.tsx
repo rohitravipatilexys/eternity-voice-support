@@ -36,7 +36,7 @@ export default function DialLauncher({
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('contacts');
   const [pickQuery, setPickQuery] = useState('');
-  const { target, setTarget, country, resolved, typedDigits, press, reset } =
+  const { target, setTarget, country, setCountry, resolved, typedDigits, press, reset } =
     useDialEntry(countryCode);
 
   const { contacts } = useContactsContext();
@@ -160,7 +160,7 @@ export default function DialLauncher({
             if (event.target === event.currentTarget) close();
           }}
         >
-          <div className="modal" role="dialog" aria-modal="true" aria-label={title} ref={modalRef}>
+          <div className="modal dial-modal" role="dialog" aria-modal="true" aria-label={title} ref={modalRef}>
             <div className="modal-head">
               <h2>{title}</h2>
               <button type="button" className="modal-x" onClick={close} aria-label="Close">
@@ -276,6 +276,7 @@ export default function DialLauncher({
                       value={target}
                       onChange={setTarget}
                       country={country}
+                      onCountry={setCountry}
                       inputRef={inputRef}
                       labelBase="Number to call"
                     />

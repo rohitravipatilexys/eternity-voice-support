@@ -59,7 +59,6 @@
 
 .modal-tab:hover { color: var(--plum); }
 .modal-tab-on { color: var(--plum); border-bottom-color: var(--plum); font-weight: 500; }
-.modal-body { padding: 20px 24px 24px; }
 .modal .dial-hint { padding: 0; margin-top: 12px; min-height: 0; }
 
 .modal-foot {
@@ -243,6 +242,24 @@
   .pad-key { width: 64px; height: 64px; font-size: 21px; }
 }
 
+/* The dialler is a modal, so its height is the user's screen minus the
+   backdrop's margin — there is nowhere for it to overflow to but a scroll
+   bar, and a dial pad you have to scroll is a dial pad with the Call button
+   off screen. The pad is four rows tall and is where the height is, so the
+   keys come down from 72px rather than the padding coming off everything
+   else. The dashboard card sets its own size and is untouched. */
+/* Narrower than the shared modal width. The widest thing in here is a
+   three-column pad of 56px keys — about 210px — so 520px left the dialler
+   mostly margin, and a dial pad that wide stops reading as a phone. Scoped
+   to this dialog: the password and line-status dialogs are prose, and prose
+   wants the wider measure. */
+.dial-modal { max-width: 440px; }
+
+.modal .pad { gap: 10px 20px; }
+.modal .pad-key { width: 56px; height: 56px; font-size: 20px; }
+.modal .dial-stack { gap: 12px; }
+.modal-body { padding: 16px 24px 20px; }
+
 /* --------------------------------------------------------------- player */
 
 /* The bar stays outside the table, so a poll can rebuild the rows without
@@ -373,7 +390,7 @@ body:has(.player-dock) .shell-main { padding-bottom: var(--player-clearance); }
 .dial-card .pad { gap: 10px 16px; }
 .dial-card .pad-key { width: 56px; height: 56px; font-size: 20px; }
 .dial-card .dial-field-lg { min-height: 52px; padding: 4px 10px; gap: 8px; }
-.dial-card .dial-field-lg input { font-size: 22px; letter-spacing: 0; }
+.dial-card .dial-field-lg > input { font-size: 22px; letter-spacing: 0; }
 .dial-card .dial-field-lg .dial-cc-label { font-size: 16px; }
 
 .contacts-panel { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
@@ -466,7 +483,7 @@ body:has(.player-dock) .shell-main { padding-bottom: var(--player-clearance); }
   .dial-card .pad { gap: 8px 14px; }
   .dial-card .pad-key { width: 48px; height: 48px; font-size: 18px; }
   .dial-card .dial-field-lg { min-height: 46px; }
-  .dial-card .dial-field-lg input { font-size: 20px; }
+  .dial-card .dial-field-lg > input { font-size: 20px; }
   .dial-card .btn-lg { height: 38px; font-size: 15px; }
   .dial-card .field-note { font-size: 11.5px; line-height: 1.45; }
 }

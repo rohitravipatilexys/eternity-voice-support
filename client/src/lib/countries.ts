@@ -268,3 +268,44 @@ export function defaultCountry(configuredDial) {
 export function countryFor(iso, fallbackDial = '') {
   return COUNTRIES.find((c) => c.iso2 === iso) || defaultCountry(fallbackDial);
 }
+
+/**
+ * Countries matching what the agent typed, best match first.
+ *
+ * An agent reaching for this knows either the name or the code, so both are
+ * searched: "sing" and "65" and "+65" all have to find Singapore, and the
+ * ISO code is matched too so "AE" finds the Emirates without spelling them.
+ *
+ * The ranking is the part that earns its keep. A plain `includes` on "in"
+ * offers Argentina before India, because "Argent-in-a" contains it — and
+ * India is the country this console dials every day. Matches at the start of
+ * a name therefore sort above matches buried inside one, and an exact code
+ * sorts above a code that merely starts the same way, so "1" leads with the
+ * United States rather than with Anguilla (+1264).
+ *
+ * An empty query is every country, in the master's own alphabetical order.
+ */
+export function searchCountries(query) {
+  const raw = String(query ?? '').trim().toLowerCase();
+  if (raw === '') return COUNTRIES;
+
+  const digits = raw.replace(/[^0-9]/g, '');
+  const code = digits === '' ? '' : `+${digits}`;
+  const found = [];
+
+  for (const country of COUNTRIES) {
+    const name = country.name.toLowerCase();
+
+    let rank = -1;
+    if (name.startsWith(raw)) rank = 0;
+    else if (country.iso2.toLowerCase() === raw) rank = 1;
+    else if (code !== '' && country.dial === code) rank = 2;
+    else if (code !== '' && country.dial.startsWith(code)) rank = 3;
+    else if (name.includes(raw)) rank = 4;
+
+    if (rank >= 0) found.push({ country, rank });
+  }
+
+  found.sort((a, b) => a.rank - b.rank || a.country.name.localeCompare(b.country.name));
+  return found.map((entry) => entry.country);
+}
